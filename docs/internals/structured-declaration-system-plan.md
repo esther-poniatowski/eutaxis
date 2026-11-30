@@ -842,6 +842,30 @@ source records, output maps and typed semantic changes. The verifier
 recomputes the changes from both semantic snapshots and checks every
 ancestor. Verify the successor by its digest with the same verifier command.
 
+#### Prepare a machine payload
+
+Stage a verified successor against the reviewed machine payload. In the JSON plan, map each changed capsule target to a relative path under the machine payload.
+
+Specify a decimal mode for each new file. Existing files keep their modes unless the plan specifies a mode.
+
+```json
+[
+  {"target": "host/instructions.md", "path": "config/active.md"},
+  {"target": "host/new.md", "path": "reference/new.md", "mode": 420}
+]
+```
+
+Compute the baseline digest during review with `payload_digest(read_payload(baseline))`.
+
+```sh
+conda run -n eutaxis env PYTHONPATH=src python -m specs.prepare_machine_release \
+  --baseline "$baseline" --baseline-digest "$baseline_digest" \
+  --bundle "$bundle" --capsule "$capsule" --predecessor "$predecessor" \
+  --plan "$mappings" --output "$candidate"
+```
+
+Check `review.json` before deploying the staged `payload/`.
+
 #### Record operator approval
 
 After reviewing the candidate, use the [draft approval command](../../specs/approve_release_capsule.py)
