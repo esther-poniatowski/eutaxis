@@ -856,6 +856,7 @@ Specify a decimal mode for each new file. Existing files keep their modes unless
 ```
 
 Compute the baseline digest during review with `payload_digest(read_payload(baseline))`.
+The digest covers files and directories, including empty directories and their modes.
 
 ```sh
 conda run -n eutaxis env PYTHONPATH=src python -m specs.prepare_machine_release \

@@ -1,11 +1,17 @@
 """Exercise machine staging with a consumer layout independent of any host."""
 
 import json
+import os
 from pathlib import Path
 
 import pytest
 
-from specs.prepare_machine_release import main, payload_digest, read_payload
+from specs.prepare_machine_release import (
+    PayloadDirectory,
+    main,
+    payload_digest,
+    read_payload,
+)
 from specs.prepare_release_capsule import Predecessor, prepare_bundle
 from tests.test_lock_cli import _invoke, _write_workspace
 
@@ -54,6 +60,10 @@ def staging_inputs(tmp_path: Path) -> tuple[list[str], Path, Path, Path]:
     (baseline / "system/launch").mkdir(parents=True)
     (baseline / "system/launch/start").write_text("old")
     (baseline / "system/launch/start").chmod(0o751)
+    baseline.chmod(0o750)
+    (baseline / "system").chmod(0o710)
+    (baseline / "system/empty").mkdir()
+    (baseline / "system/empty").chmod(0o700)
     (baseline / "obsolete.txt").write_text("retire")
     (baseline / "private.txt").write_text("keep")
     (baseline / "private.txt").chmod(0o640)
@@ -97,13 +107,20 @@ def test_prepare_machine_release(
     """Preserve modes and unselected bytes while staging the reviewed changes."""
     args, baseline, _, output = staging_inputs
     original = read_payload(baseline)
-    assert main(args) == 0
+    prior_umask = os.umask(0o077)
+    try:
+        assert main(args) == 0
+    finally:
+        os.umask(prior_umask)
     candidate = read_payload(output / "payload")
     assert candidate["system/launch/start"].content == b"new"
     assert candidate["system/launch/start"].mode == 0o751
     assert candidate["reference/new.txt"].mode == 0o644
     assert "obsolete.txt" not in candidate
     assert candidate["private.txt"] == original["private.txt"]
+    assert candidate["."] == PayloadDirectory(0o750)
+    assert candidate["system"] == PayloadDirectory(0o710)
+    assert candidate["system/empty"] == PayloadDirectory(0o700)
     assert read_payload(baseline) == original
     review = json.loads((output / "review.json").read_bytes())
     assert review["payload-digest"] == payload_digest(candidate)
@@ -119,6 +136,7 @@ def test_prepare_machine_release(
     ("fault", "message"),
     [
         ("drift", "baseline payload digest differs"),
+        ("directory-mode", "baseline payload digest differs"),
         ("predecessor", "does not name the expected predecessor"),
         ("missing", "lack a mapping"),
         ("alias", "spellings collide"),
@@ -137,6 +155,8 @@ def test_reject_invalid_machine_preparation(
     rows = json.loads(mapping.read_bytes())
     if fault == "drift":
         (baseline / "private.txt").chmod(0o600)
+    elif fault == "directory-mode":
+        (baseline / "system/empty").chmod(0o750)
     elif fault == "predecessor":
         args[args.index("--predecessor") + 1] = "sha256:" + "0" * 64
     elif fault == "missing":

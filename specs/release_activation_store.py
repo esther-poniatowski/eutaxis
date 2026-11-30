@@ -6,11 +6,12 @@ import fcntl
 import os
 import re
 import stat
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from tempfile import NamedTemporaryFile, TemporaryDirectory
+from types import MappingProxyType
 from unicodedata import normalize
 
 from eutaxis.commands.synchronization import _atomic_rename_noreplace
@@ -37,17 +38,19 @@ class Release:
 
     address: str
     predecessor: str | None
-    baseline: TargetBytes
-    targets: TargetBytes
+    baseline: Mapping[str, bytes | None]
+    targets: Mapping[str, bytes | None]
     blobs: tuple[bytes, ...]
+    distribution: str | None = None
+    workspace: Mapping[str, str] | None = None
 
 
 @dataclass(frozen=True)
 class TargetTransition:
     """Describe the before and after states of every affected target."""
 
-    baseline: TargetBytes
-    targets: TargetBytes
+    baseline: Mapping[str, bytes | None]
+    targets: Mapping[str, bytes | None]
 
 
 def target_transition(active: Release | None, selected: Release) -> TargetTransition:
@@ -57,7 +60,7 @@ def target_transition(active: Release | None, selected: Release) -> TargetTransi
         return TargetTransition(selected.baseline, selected.targets)
     if active is not None and active.predecessor == selected.address:
         return TargetTransition(
-            active.targets, dict.fromkeys(active.targets) | selected.targets
+            active.targets, dict.fromkeys(active.targets) | dict(selected.targets)
         )
     raise ValueError(
         "Selected release is neither a successor nor the active predecessor"
@@ -92,12 +95,18 @@ def read_release(bundle: Path, address: str) -> Release:
             for entries in (baseline, capsule["managed-targets"])
         )
         blobs.verify()
+        workspace = dict(capsule["workspace-files"])
+        for field in ("acquisition-manifest", "acquisition-lock"):
+            reference = capsule[field]
+            workspace[reference["path"]] = reference["sha256"]
         return Release(
             address,
             capsule["predecessor"],
-            before,
-            after,
+            MappingProxyType(before),
+            MappingProxyType(after),
             tuple(blobs.observed_bytes()),
+            capsule["distribution-revision"],
+            MappingProxyType(workspace),
         )
 
 
