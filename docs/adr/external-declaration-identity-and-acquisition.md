@@ -799,9 +799,9 @@ eutaxis declarations lock \
 
 The three modes have closed output contracts:
 
-- With neither mode option, standard output contains the exact canonical lock bytes and nothing else. Diagnostics use standard error. A failed or partial standard-output write makes the command fail.
-- `--check <workspace-relative-lock-path>` writes nothing to standard output. It exits zero only when an authoritative and independently verified read of that path equals the candidate bytes exactly. Drift is reported without repairing the checked file.
-- `--output <workspace-relative-new-path>` writes nothing to standard output. It creates an absent file through the create-only publication boundary below and exits zero only after publication.
+- With neither mode option, standard output contains the exact canonical lock bytes. Diagnostics use standard error. A failed or partial standard-output write makes the command fail.
+- `--check <workspace-relative-lock-path>` does not write to standard output. It exits zero only when an authoritative and independently verified read of that path equals the candidate bytes exactly. Drift is reported without repairing the checked file.
+- `--output <workspace-relative-new-path>` does not write to standard output. It creates an absent file through the create-only publication boundary below and exits zero only after publication.
 
 `--check` and `--output` are mutually exclusive. Their combination is a usage error detected before acquisition begins.
 

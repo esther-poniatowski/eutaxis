@@ -15,7 +15,7 @@ Accepted.
 
 A cross-agent compiler that emits artifacts into `~/.claude/`, `~/.codex/`, project `CLAUDE.md` / `AGENTS.md`, and native configuration files crosses two qualitatively different surfaces:
 
-- **Instruction content** — Markdown the agent reads as guidance. Authoring errors produce *behavioural drift*: the agent does the wrong thing, but no privilege is granted.
+- **Instruction content** — Markdown the agent reads as guidance. Authoring errors produce *behavioural drift*: the agent does the inappropriate action, but no privilege is granted.
 - **Capability configuration** — MCP server bindings, permission rules, command policies. Authoring errors produce *privilege drift*: the agent acquires (or loses) tool reach. This is a security surface.
 
 Treating both kinds with the same validation, review, and rollout discipline is wrong in both directions: instruction edits become heavyweight; capability edits become casual. The adversarial review of the parent proposal flagged this conflation as O5 — "the capability regime conflates tool wiring with security policy."

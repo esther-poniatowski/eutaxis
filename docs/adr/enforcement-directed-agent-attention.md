@@ -75,7 +75,7 @@ These digest checks assume that no concurrent actor performs an undetected chang
 
 The assurance proves one exact execution event under the no-concurrent-mutation assumption. It does not prove that an arbitrary Python callable will behave identically in the future. Checker runners are reviewed, code-owned process objects; their stability between assurance and use is part of that trust boundary. An assurance cannot be serialized, restored, or reused across processes. Packet planning must consume it in the same process with the same runner registry. These constraints narrow the claim to validated fixture behavior at issuance while retaining later detection of mutable fixture resources.
 
-Execution retains its existing diagnostic ownership. Missing or mismatched fixtures, missing runners, invalid inputs, changed resources, and invalid results fail with located execution diagnostics and issue nothing. The later packet planner owns only assurance-readiness mismatches discovered after successful issuance.
+Execution retains its existing diagnostic ownership. Missing or mismatched fixtures, missing runners, invalid inputs, changed resources, and invalid results fail with located execution diagnostics and do not issue. The later packet planner owns only assurance-readiness mismatches discovered after successful issuance.
 
 An assisted packet requires an exact detector runner binding and the detector's residual question. A missing detector runner raises a blocking readiness error. Known-failure assurance applies only to total authoritative checkers; it does not convert a partial detector into an authoritative evaluator. The planner never silently emits the packet and never reclassifies the obligation as deliberative.
 

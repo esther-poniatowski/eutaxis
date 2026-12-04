@@ -48,7 +48,7 @@ Adapters may **reject** passthrough keys they consider unsafe. The Codex adapter
 ## Discarded alternatives
 
 - **Hard-code per-adapter frontmatter inside each adapter class** (the legacy approach). Rejected because the source can no longer specialise its output without editing the adapter; cross-agent compilation becomes a non-promise for any command that needs more than `name` and `description`.
-- **A single, flat extended frontmatter** with no per-adapter scoping. Rejected because keys mean different things on different agents: `disable-model-invocation` is Claude-only, `policy.allow_implicit_invocation` is Codex-only, and `allowed-tools` is a permission grant on one side and metadata on the other.
+- **A single, flat extended frontmatter** with no per-adapter scoping. Rejected because keys have different meanings on different agents: `disable-model-invocation` is Claude-only, `policy.allow_implicit_invocation` is Codex-only, and `allowed-tools` is a permission grant on one side and metadata on the other.
 - **Passthrough frontmatter only** (no `files` slot). Rejected because Codex `agents/openai.yaml` is a sibling file, not a frontmatter key; representing it as frontmatter would require the adapter to invent one-off serialisation rules.
 - **Silently drop disallowed passthrough keys per adapter.** Rejected because silent drops train authors to assume their declarations took effect; raising surfaces the cross-agent asymmetry at authoring time and forces a correction.
 

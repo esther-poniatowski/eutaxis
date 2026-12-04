@@ -33,7 +33,7 @@ Reuse happens at the largest stable semantic unit. Methodology bundles are coars
 
 - **Abstract task taxonomy as primary unit.** Rejected: a typology of postures (`reviewer`, `auditor`, `analyst`) abstracted in advance forces every concrete prompt into a category that may not fit its actual structure. The family unit is concrete and grounded in existing artifacts.
 - **Single prompt as primary unit.** Rejected because family coordination is load-bearing: members of a family partition a domain (one auditor per scope) and that partitioning is a designable property, not an emergent one.
-- **File fragment as design artifact.** Rejected: reviewing fragments is reviewing inputs to a process whose output is the thing the agent actually reads. Length, ordering, and section transitions are properties of the composed prompt; they are invisible at fragment level.
+- **File fragment as design artifact.** Rejected: reviewing fragments is reviewing inputs to a process whose output is what the agent actually reads. Length, ordering, and section transitions are properties of the composed prompt; they are invisible at fragment level.
 - **Micro-block registry as the reuse unit** (each paragraph or bullet point reusable). Rejected because text that changes together should live together; a registry of micro-blocks introduces a coordination layer that the actual maintenance patterns do not warrant.
 
 ## Rationale

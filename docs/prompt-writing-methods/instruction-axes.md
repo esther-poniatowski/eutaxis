@@ -201,7 +201,7 @@ The methodology's content is preserved one-to-one: every operation in Gnomon's p
 
 The restructuring changes three things:
 
-1. **Order disappears.** R1 through R8 and S1 are not steps. The model can satisfy them in whatever order its reasoning selects; nothing in the declarations prescribes a trace.
+1. **Order disappears.** R1 through R8 and S1 are not steps. The model can satisfy them in whatever order its reasoning selects; the declarations do not prescribe a trace.
 2. **Each rule is testable independently.** A reviewer (human or model) can pick any rule and check the artifact against it. The "operational check" lines are falsifiers, not stages.
 3. **Failure-mode avoidance becomes a constraint, not a warning.** R8 lifts gnomon's "methodological failure modes" table from descriptive prose to an explicit prohibition that the decomposition must not match any of the listed patterns.
 

@@ -68,7 +68,7 @@ Write the body in dependency order within each section. The default order is:
 6. specializations and examples;
 7. edge cases and boundary conditions.
 
-Projects that need a different default order declare it in their structural rules. After completing each section, verify the section dependency chain by checking what this section receives from the preceding section. If the answer is "nothing", reorder or add a missing connecting step.
+Projects that need a different default order declare it in their structural rules. After completing each section, verify the section dependency chain by checking what this section receives from the preceding section. If it does not receive any content, reorder or add a missing connecting step.
 
 ---
 
@@ -94,7 +94,7 @@ The project's style file declares the literal forms of each test (regular expres
 
 After completing the draft, verify at paragraph and section level:
 
-**Section dependency.** For each section after the first, identify what it receives from the preceding section. If nothing, the section is misplaced or a connecting step is missing.
+**Section dependency.** For each section after the first, identify what it receives from the preceding section. If it does not receive any content, the section is misplaced or a connecting step is missing.
 
 **Paragraph dependency.** For each paragraph after the first in a section, check whether removing the preceding paragraph would break this one. If not, a logical connector is missing or the preceding paragraph is redundant.
 
