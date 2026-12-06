@@ -10,5 +10,18 @@ exports:
   - eutaxis:context-facets@1
   - eutaxis:declaration@1
 
-dependencies: []
+# Eutaxis gives a meaning to no x- keyword of a schema, so it declares no keywords. The key
+# x-eutaxis-owned marks the frontmatter of an installed skill, and no schema uses it as a keyword.
+dependencies:
+  # Ekphrasis declares the keyword x-kind, by which the schemas name the control of each field in a
+  # form. No schema of Eutaxis references a schema of Ekphrasis.
+  - id: ekphrasis
+    source:
+      kind: git
+      repository: https://github.com/esther-poniatowski/ekphrasis.git
+      commit: d97241b8921f28018c3daf84fae5bcbdd9439716
+      archive_roots:
+        - specs/schema-registry.yml
+        - specs/schemas
+    registry: specs/schema-registry.yml
 projects: []

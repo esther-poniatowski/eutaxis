@@ -39,6 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `scan_instructions(config, root=...)` names its walk folder `directory`.
 - `init` stops with status `2` (formerly `1`) when an existing file requires `--force`.
 - The configuration of Kleisis moves from `specs/schema-resources.yml` to `config/kleisis.yml`, a place where Kleisis finds it through Hodegos, and takes the format `kleisis:configuration@1`.
+- The configuration of Kleisis declares Ekphrasis as a dependency, since Ekphrasis owns the keyword `x-kind` that the schemas of Eutaxis use. `kleisis check` then reports no undeclared keyword.
 
 ### Removed
 
