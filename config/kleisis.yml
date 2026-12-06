@@ -1,0 +1,14 @@
+# Configuration of Kleisis for the schemas of Eutaxis: the contracts that it exports and the owners
+# of the keywords and schemas that it uses. Generated files remain outside this configuration.
+_schema: kleisis:configuration@1
+
+paths:
+  owned_schemas: src/eutaxis/data/schemas
+  registry: specs/schema-registry.yml
+
+exports:
+  - eutaxis:context-facets@1
+  - eutaxis:declaration@1
+
+dependencies: []
+projects: []
