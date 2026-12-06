@@ -9,6 +9,8 @@ paths:
 exports:
   - eutaxis:context-facets@1
   - eutaxis:declaration@1
+  - eutaxis:query-packet@1
+  - eutaxis:resolution-diagnostic@1
 
 # Eutaxis gives a meaning to no x- keyword of a schema, so it declares no keywords. The key
 # x-eutaxis-owned marks the frontmatter of an installed skill, and no schema uses it as a keyword.

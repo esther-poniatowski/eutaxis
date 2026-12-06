@@ -21,6 +21,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `--root` on `eutaxis rule` selects the authored modules of the configuration file found below that root.
 - `--dir` on `eutaxis scan` names the folder walked for instruction files.
 - The tests of `eutaxis declarations check` check its SARIF logs with `elenchos.profile`, the interface of the [findings profile of Elenchos](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md). Elenchos is a test dependency, pinned at commit `33160b25` in `environment.yml` and in the extra `dev`. The logs do not yet conform to the profile, so each test freezes the nodes of its log that break the profile, and fails when that list changes.
+- The schema registry exports the contracts `eutaxis:query-packet@1` and `eutaxis:resolution-diagnostic@1`, since Kleisis requires the export of every owned contract.
 
 ### Changed
 
