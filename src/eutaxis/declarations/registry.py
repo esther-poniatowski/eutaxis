@@ -813,6 +813,7 @@ class _RegistryBuilder:
             message,
             line=source.line if source else None,
             column=source.column if source else None,
+            document_path=absolute_path,
         )
 
 

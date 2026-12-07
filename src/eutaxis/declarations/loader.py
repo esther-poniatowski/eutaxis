@@ -1103,4 +1103,5 @@ def _semantic_error(
         message,
         line=source.line if source else None,
         column=source.column if source else None,
+        document_path=parts,
     )

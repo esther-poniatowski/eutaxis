@@ -286,7 +286,13 @@ def validate_document(
     error = _actionable_schema_error(_validator_for_kind(kind).iter_errors(document))
     if error is not None:
         parts = _schema_error_parts(error, source_map)
-        _raise_schema_error(path, parts, error.message, source_map)
+        _raise_schema_error(
+            path,
+            parts,
+            error.message,
+            source_map,
+            missing=_missing_property(error),
+        )
     return cast(Mapping[str, object], document)
 
 
@@ -315,7 +321,13 @@ def validate_facet_registry_document(
     error = _actionable_schema_error(_facet_registry_validator().iter_errors(document))
     if error is not None:
         parts = _schema_error_parts(error, source_map)
-        _raise_facet_registry_error(path, parts, error.message, source_map)
+        _raise_facet_registry_error(
+            path,
+            parts,
+            error.message,
+            source_map,
+            missing=_missing_property(error),
+        )
     return cast(Mapping[str, object], document)
 
 
@@ -353,6 +365,28 @@ def _schema_error_parts(error: ValidationError, locations: SourceMap) -> Documen
     if unexpected is not None:
         parts += (unexpected,)
     return parts
+
+
+def _missing_property(error: ValidationError) -> str | None:
+    """Return the first required property that the mapping lacks, when present.
+
+    The error stays located at the mapping, where the absence is detected, and its key
+    path names the missing field, so that two missing fields of one mapping keep distinct
+    key paths.
+    """
+    if error.validator != "required" or not isinstance(error.instance, Mapping):
+        return None
+    required = error.validator_value
+    if not isinstance(required, list):
+        return None
+    return next(
+        (
+            name
+            for name in required
+            if isinstance(name, str) and name not in error.instance
+        ),
+        None,
+    )
 
 
 def _actionable_schema_error(
@@ -482,8 +516,14 @@ def _raise_schema_error(
     parts: DocumentPath,
     message: str,
     locations: SourceMap,
+    *,
+    missing: str | None = None,
 ) -> NoReturn:
-    """Raise a schema error at the closest known source position."""
+    """Raise a schema error at the closest known source position.
+
+    ``missing`` names a required field that the mapping at ``parts`` lacks; the key path
+    of the error then ends on that field.
+    """
     source = nearest_location(locations, parts)
     raise DeclarationSchemaError(
         path,
@@ -491,6 +531,7 @@ def _raise_schema_error(
         message,
         line=source.line if source else None,
         column=source.column if source else None,
+        document_path=parts if missing is None else (*parts, missing),
     )
 
 
@@ -499,8 +540,14 @@ def _raise_facet_registry_error(
     parts: DocumentPath,
     message: str,
     locations: SourceMap,
+    *,
+    missing: str | None = None,
 ) -> NoReturn:
-    """Raise a registry-schema error at the closest known source position."""
+    """Raise a registry-schema error at the closest known source position.
+
+    ``missing`` names a required field that the mapping at ``parts`` lacks; the key path
+    of the error then ends on that field.
+    """
     source = nearest_location(locations, parts)
     raise FacetRegistrySchemaError(
         path,
@@ -508,4 +555,5 @@ def _raise_facet_registry_error(
         message,
         line=source.line if source else None,
         column=source.column if source else None,
+        document_path=parts if missing is None else (*parts, missing),
     )

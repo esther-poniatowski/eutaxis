@@ -20,6 +20,7 @@ class DeclarationSchemaError(DeclarationError):
         *,
         line: int | None = None,
         column: int | None = None,
+        document_path: tuple[str | int, ...] | None = None,
     ) -> None:
         source = f" (line {line}, column {column})" if line and column else ""
         super().__init__(
@@ -27,6 +28,7 @@ class DeclarationSchemaError(DeclarationError):
         )
         self.path = path
         self.location = location
+        self.document_path = document_path
         self.line = line
         self.column = column
 
@@ -42,6 +44,7 @@ class DeclarationSemanticError(DeclarationError):
         *,
         line: int | None = None,
         column: int | None = None,
+        document_path: tuple[str | int, ...] | None = None,
     ) -> None:
         source = f" (line {line}, column {column})" if line and column else ""
         super().__init__(
@@ -49,6 +52,7 @@ class DeclarationSemanticError(DeclarationError):
         )
         self.path = path
         self.location = location
+        self.document_path = document_path
         self.line = line
         self.column = column
 
@@ -64,6 +68,7 @@ class DeclarationRegistryError(DeclarationError):
         *,
         line: int | None = None,
         column: int | None = None,
+        document_path: tuple[str | int, ...] | None = None,
     ) -> None:
         source = f" (line {line}, column {column})" if line and column else ""
         super().__init__(
@@ -71,6 +76,7 @@ class DeclarationRegistryError(DeclarationError):
         )
         self.path = path
         self.location = location
+        self.document_path = document_path
         self.line = line
         self.column = column
 
@@ -90,6 +96,7 @@ class EvaluatorFixtureSchemaError(EvaluatorFixtureError):
         *,
         line: int | None = None,
         column: int | None = None,
+        document_path: tuple[str | int, ...] | None = None,
     ) -> None:
         source = f" (line {line}, column {column})" if line and column else ""
         super().__init__(
@@ -97,6 +104,7 @@ class EvaluatorFixtureSchemaError(EvaluatorFixtureError):
         )
         self.path = path
         self.location = location
+        self.document_path = document_path
         self.line = line
         self.column = column
 
@@ -225,6 +233,7 @@ class MigrationBaselineError(Exception):
         *,
         line: int | None = None,
         column: int | None = None,
+        document_path: tuple[str | int, ...] | None = None,
     ) -> None:
         source = f" (line {line}, column {column})" if line and column else ""
         super().__init__(
@@ -232,6 +241,7 @@ class MigrationBaselineError(Exception):
         )
         self.path = path
         self.location = location
+        self.document_path = document_path
         self.detail = message
         self.line = line
         self.column = column
@@ -383,6 +393,7 @@ class FacetRegistrySchemaError(FacetRegistryError):
         *,
         line: int | None = None,
         column: int | None = None,
+        document_path: tuple[str | int, ...] | None = None,
     ) -> None:
         source = f" (line {line}, column {column})" if line and column else ""
         super().__init__(
@@ -390,6 +401,7 @@ class FacetRegistrySchemaError(FacetRegistryError):
         )
         self.path = path
         self.location = location
+        self.document_path = document_path
         self.line = line
         self.column = column
 
@@ -405,6 +417,7 @@ class FacetRegistrySemanticError(FacetRegistryError):
         *,
         line: int | None = None,
         column: int | None = None,
+        document_path: tuple[str | int, ...] | None = None,
     ) -> None:
         source = f" (line {line}, column {column})" if line and column else ""
         super().__init__(
@@ -413,6 +426,7 @@ class FacetRegistrySemanticError(FacetRegistryError):
         )
         self.path = path
         self.location = location
+        self.document_path = document_path
         self.line = line
         self.column = column
 

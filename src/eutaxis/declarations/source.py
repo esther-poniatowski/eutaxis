@@ -330,4 +330,5 @@ def _raise_domain_error(
         message,
         line=source.line if source else None,
         column=source.column if source else None,
+        document_path=parts,
     )

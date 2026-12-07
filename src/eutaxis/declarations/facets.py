@@ -500,6 +500,7 @@ def _raise_registry_semantic(
         message,
         line=source.line if source else None,
         column=source.column if source else None,
+        document_path=parts,
     )
 
 
@@ -517,4 +518,5 @@ def _raise_declaration_semantic(
         message,
         line=source.line if source else None,
         column=source.column if source else None,
+        document_path=parts,
     )
