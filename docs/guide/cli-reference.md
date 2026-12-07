@@ -284,6 +284,14 @@ The `declarations` command validates, locks and resolves canonical declaration c
 | `lock` | Generate, compare or create a canonical acquisition lock. |
 | `explain` | Resolve a composition manifest and write canonical JavaScript Object Notation (JSON) that explains the result. |
 
+The `check` subcommand writes its log on standard output in the [findings profile of Elenchos](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md), so that Elenchos can gate a repository on it. The log holds one run of the driver `eutaxis`, which lists every rule of the catalogue `eutaxis.declarations.findings` with its level. Each defect of the corpus is one result. Its resource is the declaration file, relative to the workspace, and its locus is the JSON Pointer of the offending value, such as `path:declarations/rule.yaml#/relations/0/target`. A defect of the acquisition contract names the manifest. The check stops at its first defect, so a log that holds a result declares a failed invocation, whose notification states why the analysis stopped. An operational failure, such as an unreadable source, adds a notification and no result.
+
+The exit status distinguishes three outcomes:
+
+- Status `0` writes a log without result.
+- Status `1` writes a log whose result is the first defect of the corpus.
+- Status `2` writes a log whose invocation names an operational failure, or exits without a log when standard output cannot be written.
+
 The `explain` subcommand requires an acquisition manifest, its matching lock and the identifier of a composition manifest. The manifest and lock paths resolve from the current folder and must remain inside the selected root. The context option `--context` may be repeated. Each occurrence supplies a typed facet as `KEY=JSON_VALUE`. Therefore, quotation marks remain necessary around a JSON string value.
 
 ```sh

@@ -775,9 +775,12 @@ eutaxis declarations check \
   --manifest <workspace-relative-path>
 ```
 
-The output uses the `sarif-2.1.0` format for interchanging static-analysis
-results. This output reports each error with its rule and available source
-coordinates. In parallel, the exit status distinguishes three outcomes:
+The output is a log in the findings profile of Elenchos, a subset of the
+`sarif-2.1.0` format for interchanging static-analysis results. The log
+reports each defect of the corpus with its rule, its file and the JSON
+Pointer of the offending value. An operational failure is reported as the
+reason why the run failed, not as a defect. In parallel, the exit status
+distinguishes three outcomes:
 
 - `0`: the complete corpus is valid
 - `1`: the authored corpus violates its contract

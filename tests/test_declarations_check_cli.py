@@ -12,7 +12,13 @@ from typer.testing import CliRunner
 
 import eutaxis.declarations._cli as check_cli_module
 from eutaxis.cli import app
-from eutaxis.declarations.exceptions import DeclarationSchemaError
+from eutaxis.declarations.exceptions import (
+    AcquisitionContractError,
+    DeclarationSchemaError,
+    DeclarationSemanticError,
+)
+from eutaxis.declarations.findings import RULES, TOOL_NAME
+from eutaxis.declarations.sarif import declaration_check_sarif
 
 
 def _write_workspace(root: Path) -> str:
@@ -210,31 +216,23 @@ def _sarif(result) -> dict[str, object]:
     return json.loads(result.stdout)
 
 
-# The writer does not yet conform to the findings profile of Elenchos (see TODO.md).
-# Each test therefore freezes the nodes of its log that break the profile. A new break
-# fails the test, and a repair fails it too, until the frozen list shrinks to the empty
-# list of a conforming log.
-_LOG_BREAKS = ("/$schema", "/runs/0/tool/driver", "/runs/0/tool/driver/name")
-"""Nodes of every log that break the profile: schema URI, driver version and name."""
-
-_LOCATED_BREAKS = (
-    "/runs/0",
-    "/runs/0/results/0/locations/0/logicalLocations/0/name",
-    "/runs/0/results/0/locations/0/physicalLocation/artifactLocation",
-    "/runs/0/tool/driver/rules/0",
-)
-"""Further nodes of a log holding one located result: `columnKind`, the resource of the
-logical name, the URI base, and the default level of the rule."""
+def _conformance_breaks(report: object) -> list[str]:
+    """Return the pointer and the message of each break of the findings profile."""
+    return [
+        f"{violation.pointer}: {violation.message}" for violation in violations(report)
+    ]
 
 
-def _profile_breaks(report: object) -> list[str]:
-    """Return the sorted pointers of the log nodes reported by `elenchos.profile`."""
-    return sorted(violation.pointer for violation in violations(report))
-
-
-def _breaks(*pointers: str) -> list[str]:
-    """Return the sorted pointers of the frozen breaks of one log."""
-    return sorted((*_LOG_BREAKS, *pointers))
+def _single_finding(report: dict[str, object]) -> dict[str, object]:
+    """Return the one result of a run that stopped at its first defect."""
+    run = report["runs"][0]  # type: ignore[index]
+    (invocation,) = run["invocations"]
+    assert invocation["executionSuccessful"] is False
+    (notification,) = invocation["toolExecutionNotifications"]
+    assert notification["level"] == "error"
+    assert "stopped at its first defect" in notification["message"]["text"]
+    (finding,) = run["results"]
+    return finding
 
 
 def test_check_accepts_consumer_facets_and_emits_clean_sarif(tmp_path: Path) -> None:
@@ -248,9 +246,22 @@ def test_check_accepts_consumer_facets_and_emits_clean_sarif(tmp_path: Path) -> 
     report = _sarif(first)
     assert report["version"] == "2.1.0"
     run = report["runs"][0]  # type: ignore[index]
+    assert run["tool"]["driver"]["name"] == TOOL_NAME
     assert run["results"] == []
     assert run["invocations"] == [{"executionSuccessful": True}]
-    assert _profile_breaks(report) == _breaks()
+    assert _conformance_breaks(report) == []
+
+
+def test_check_driver_lists_the_catalogue(tmp_path: Path) -> None:
+    manifest = _write_workspace(tmp_path)
+
+    report = _sarif(_invoke(tmp_path, manifest))
+
+    driver = report["runs"][0]["tool"]["driver"]  # type: ignore[index]
+    assert [
+        (rule["id"], rule["shortDescription"]["text"], rule["defaultConfiguration"])
+        for rule in driver["rules"]
+    ] == [(rule.id, rule.description, {"level": rule.level}) for rule in RULES]
 
 
 @pytest.mark.parametrize(
@@ -279,7 +290,7 @@ def test_check_accepts_permitted_rule_skill_placement(
     assert result.exit_code == 0
     report = _sarif(result)
     assert report["runs"][0]["results"] == []  # type: ignore[index]
-    assert _profile_breaks(report) == _breaks()
+    assert _conformance_breaks(report) == []
 
 
 @pytest.mark.parametrize(
@@ -307,10 +318,12 @@ def test_check_rejects_forbidden_rule_skill_placement(
 
     assert result.exit_code == 1
     report = _sarif(result)
-    finding = report["runs"][0]["results"][0]  # type: ignore[index]
-    assert finding["ruleId"] == "eutaxis.declarations.registry"
-    assert finding["locations"][0]["logicalLocations"] == [{"name": "$.invocation"}]
-    assert _profile_breaks(report) == _breaks(*_LOCATED_BREAKS)
+    finding = _single_finding(report)
+    assert finding["ruleId"] == "declaration/registry"
+    assert finding["locations"][0]["logicalLocations"] == [
+        {"name": "path:declarations/skill-manifest.yaml#/invocation"}
+    ]
+    assert _conformance_breaks(report) == []
     assert "geonexus/skill-rule" in finding["message"]["text"]
     assert message in finding["message"]["text"]
 
@@ -326,12 +339,17 @@ def test_check_reports_a_located_declaration_schema_finding(tmp_path: Path) -> N
 
     assert result.exit_code == 1
     report = _sarif(result)
-    finding = report["runs"][0]["results"][0]  # type: ignore[index]
-    assert finding["ruleId"] == "eutaxis.declarations.schema"
-    physical = finding["locations"][0]["physicalLocation"]
-    assert physical["artifactLocation"]["uri"].endswith("repository-rule.yaml")
-    assert physical["region"]["startLine"] > 0
-    assert _profile_breaks(report) == _breaks(*_LOCATED_BREAKS)
+    finding = _single_finding(report)
+    assert finding["ruleId"] == "declaration/schema"
+    (location,) = finding["locations"]
+    assert location["physicalLocation"]["artifactLocation"] == {
+        "uri": "declarations/repository-rule.yaml",
+        "uriBaseId": "SRCROOT",
+    }
+    assert location["logicalLocations"] == [
+        {"name": "path:declarations/repository-rule.yaml#/axis"}
+    ]
+    assert _conformance_breaks(report) == []
 
 
 def test_check_reports_a_cross_record_registry_finding(tmp_path: Path) -> None:
@@ -345,12 +363,13 @@ def test_check_reports_a_cross_record_registry_finding(tmp_path: Path) -> None:
 
     assert result.exit_code == 1
     report = _sarif(result)
-    finding = report["runs"][0]["results"][0]  # type: ignore[index]
-    assert finding["ruleId"] == "eutaxis.declarations.registry"
+    finding = _single_finding(report)
+    assert finding["ruleId"] == "declaration/registry"
     assert finding["locations"][0]["logicalLocations"] == [
-        {"name": "$.relations[0].target"}
+        {"name": "path:declarations/repository-rule.yaml#/relations/0/target"}
     ]
-    assert _profile_breaks(report) == _breaks(*_LOCATED_BREAKS)
+    assert finding["locations"][0]["physicalLocation"]["region"]["startLine"] > 1
+    assert _conformance_breaks(report) == []
 
 
 def test_check_reports_an_incomplete_decision_matrix(tmp_path: Path) -> None:
@@ -392,32 +411,36 @@ def test_check_reports_an_incomplete_decision_matrix(tmp_path: Path) -> None:
 
     assert result.exit_code == 1
     report = _sarif(result)
-    finding = report["runs"][0]["results"][0]  # type: ignore[index]
-    assert finding["ruleId"] == "eutaxis.declarations.semantic"
+    finding = _single_finding(report)
+    assert finding["ruleId"] == "declaration/semantic"
     assert finding["locations"][0]["logicalLocations"] == [
-        {"name": "$.options[0].assessments"}
+        {"name": "path:declarations/repository-rule.yaml#/options/0/assessments"}
     ]
-    assert _profile_breaks(report) == _breaks(*_LOCATED_BREAKS)
+    assert _conformance_breaks(report) == []
 
 
-def test_check_reports_operational_failure_as_sarif(tmp_path: Path) -> None:
+def _notifications(report: dict[str, object]) -> list[str]:
+    """Return the texts of the notifications of a failed run."""
+    run = report["runs"][0]  # type: ignore[index]
+    (invocation,) = run["invocations"]
+    assert invocation["executionSuccessful"] is False
+    notes = invocation["toolExecutionNotifications"]
+    assert all(note["level"] == "error" for note in notes)
+    return [note["message"]["text"] for note in notes]
+
+
+def test_check_reports_operational_failure_as_failed_run(tmp_path: Path) -> None:
     missing = tmp_path / "missing"
 
     result = _invoke(missing, "declarations/acquisition.yaml")
 
     assert result.exit_code == 2
     report = _sarif(result)
-    run = report["runs"][0]  # type: ignore[index]
-    assert run["invocations"] == [{"executionSuccessful": False}]
-    assert run["results"][0]["ruleId"] == "eutaxis.acquisition.io"
-    assert _profile_breaks(report) == _breaks(
-        "/runs/0",
-        "/runs/0/invocations/0",
-        "/runs/0/results/0/locations/0",
-        "/runs/0/results/0/locations/0/physicalLocation/artifactLocation",
-        "/runs/0/results/0/locations/0/physicalLocation/artifactLocation/uri",
-        "/runs/0/tool/driver/rules/0",
-    )
+    assert report["runs"][0]["results"] == []  # type: ignore[index]
+    (note,) = _notifications(report)
+    assert "ByteCarrierError" in note
+    assert str(missing) in note
+    assert _conformance_breaks(report) == []
 
 
 def test_check_maps_unexpected_workspace_open_failure_to_exit_two(
@@ -437,15 +460,10 @@ def test_check_maps_unexpected_workspace_open_failure_to_exit_two(
 
     assert result.exit_code == 2
     report = _sarif(result)
-    run = report["runs"][0]  # type: ignore[index]
-    assert run["invocations"] == [{"executionSuccessful": False}]
-    assert run["results"][0]["ruleId"] == "eutaxis.execution.internal"
-    assert _profile_breaks(report) == _breaks(
-        "/runs/0",
-        "/runs/0/invocations/0",
-        "/runs/0/results/0",
-        "/runs/0/tool/driver/rules/0",
-    )
+    assert report["runs"][0]["results"] == []  # type: ignore[index]
+    (note,) = _notifications(report)
+    assert "RuntimeError: injected open failure" in note
+    assert _conformance_breaks(report) == []
 
 
 def test_check_promotes_cleanup_failure_without_hiding_corpus_finding(
@@ -463,6 +481,7 @@ def test_check_promotes_cleanup_failure_without_hiding_corpus_finding(
             "'axis' is required",
             line=8,
             column=1,
+            document_path=("axis",),
         )
 
     monkeypatch.setattr(
@@ -480,22 +499,75 @@ def test_check_promotes_cleanup_failure_without_hiding_corpus_finding(
 
     assert result.exit_code == 2
     report = _sarif(result)
-    run = report["runs"][0]  # type: ignore[index]
-    assert run["invocations"] == [{"executionSuccessful": False}]
-    assert [item["ruleId"] for item in run["results"]] == [
-        "eutaxis.execution.io",
-        "eutaxis.declarations.schema",
+    (finding,) = report["runs"][0]["results"]  # type: ignore[index]
+    assert finding["ruleId"] == "declaration/schema"
+    assert finding["locations"][0]["logicalLocations"] == [
+        {"name": "path:declarations/rule.yaml#/axis"}
     ]
-    assert [item["ruleIndex"] for item in run["results"]] == [0, 1]
-    assert _profile_breaks(report) == _breaks(
-        "/runs/0",
-        "/runs/0/invocations/0",
-        "/runs/0/results/0",
-        "/runs/0/results/1/locations/0/logicalLocations/0/name",
-        "/runs/0/results/1/locations/0/physicalLocation/artifactLocation",
-        "/runs/0/tool/driver/rules/0",
-        "/runs/0/tool/driver/rules/1",
+    assert finding["locations"][0]["physicalLocation"]["region"] == {
+        "startLine": 8,
+        "startColumn": 1,
+    }
+    stopped, cleanup = _notifications(report)
+    assert "stopped at its first defect (declaration/schema)" in stopped
+    assert "OSError: injected close failure" in cleanup
+    assert _conformance_breaks(report) == []
+
+
+def test_writer_escapes_keys_and_names_the_manifest() -> None:
+    schema_error = DeclarationSchemaError(
+        Path("declarations/odd#name%.yaml"),
+        "$",
+        "invalid",
+        document_path=("a/b", 0, "c~d"),
     )
+    contract_error = AcquisitionContractError("$.sources[0]", "invalid source")
+    outside_error = DeclarationSemanticError(
+        Path("/elsewhere/rule.yaml"),
+        "$.axis",
+        "invalid",
+        line=3,
+        column=2,
+        document_path=("axis",),
+    )
+
+    report = json.loads(
+        declaration_check_sarif(
+            (schema_error, contract_error, outside_error),
+            manifest="declarations/acquisition.yaml",
+            stopped=("stopped",),
+        )
+    )
+
+    results = report["runs"][0]["results"]
+    assert [
+        result["locations"][0]["logicalLocations"][0]["name"] for result in results
+    ] == [
+        "path:declarations/odd%23name%25.yaml#/a~1b/0/c~0d",
+        "path:declarations/acquisition.yaml",
+        "path:./",
+    ]
+    assert [result["locations"][0]["physicalLocation"] for result in results] == [
+        {
+            "artifactLocation": {
+                "uri": "declarations/odd%23name%25.yaml",
+                "uriBaseId": "SRCROOT",
+            }
+        },
+        {
+            "artifactLocation": {
+                "uri": "declarations/acquisition.yaml",
+                "uriBaseId": "SRCROOT",
+            }
+        },
+        {"artifactLocation": {"uri": "./", "uriBaseId": "SRCROOT"}},
+    ]
+    assert [result["ruleId"] for result in results] == [
+        "declaration/schema",
+        "acquisition/contract",
+        "declaration/semantic",
+    ]
+    assert _conformance_breaks(report) == []
 
 
 def test_check_maps_stalled_stdout_to_exit_two(

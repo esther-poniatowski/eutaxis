@@ -37,6 +37,7 @@ from .lock_publication import (
     _check_candidate_bytes,
     _publish_candidate_bytes,
 )
+from .findings import DEFECTS, rule_of
 from .sarif import declaration_check_sarif
 from .query_packet import build_external_query_packet, query_packet_json_bytes
 from .resolution_diagnostic import external_resolution_failure_json_bytes
@@ -65,54 +66,55 @@ def cli_check(
     try:
         trusted = _trusted_directory_from_workspace_path(workspace)
     except Exception as exc:  # pylint: disable=broad-exception-caught
-        _exit_check(exc, code=2, execution_successful=False)
+        _exit_check(manifest, failures=(exc,), code=2)
 
     try:
         _validated_workspace_candidate_bytes(trusted, manifest)
-    except (AcquisitionContractError, DeclarationError, FacetRegistryError) as exc:
+    except DEFECTS as exc:
         cleanup_error = _check_cleanup_error(trusted)
         if cleanup_error is not None:
-            _exit_check(
-                cleanup_error,
-                exc,
-                code=2,
-                execution_successful=False,
-            )
-        _exit_check(exc, code=1, execution_successful=True)
-    except (ByteCarrierError, OSError) as exc:
-        cleanup_error = _check_cleanup_error(trusted)
-        errors: tuple[BaseException, ...] = (
-            (exc,) if cleanup_error is None else (exc, cleanup_error)
-        )
-        _exit_check(*errors, code=2, execution_successful=False)
+            _exit_check(manifest, exc, failures=(cleanup_error,), code=2)
+        _exit_check(manifest, exc, code=1)
     except Exception as exc:  # pylint: disable=broad-exception-caught
         cleanup_error = _check_cleanup_error(trusted)
-        errors = (exc,) if cleanup_error is None else (exc, cleanup_error)
-        _exit_check(*errors, code=2, execution_successful=False)
+        failures = (exc,) if cleanup_error is None else (exc, cleanup_error)
+        _exit_check(manifest, failures=failures, code=2)
     except BaseException as exc:  # pylint: disable=broad-exception-caught
         _close_workspace_after_failure(trusted, exc)
         raise
 
     cleanup_error = _check_cleanup_error(trusted)
     if cleanup_error is not None:
-        _exit_check(cleanup_error, code=2, execution_successful=False)
+        _exit_check(manifest, failures=(cleanup_error,), code=2)
 
-    _write_check_report(declaration_check_sarif())
+    _write_check_report(declaration_check_sarif(manifest=manifest))
 
 
 def _exit_check(
-    *errors: BaseException,
+    manifest: str,
+    *defects: Exception,
+    failures: tuple[Exception, ...] = (),
     code: int,
-    execution_successful: bool,
 ) -> NoReturn:
-    """Write one complete check report and exit with its declared status."""
+    """Write the log of a check that stopped early, and exit with its declared status.
+
+    The check stops at its first defect, so each defect adds a reason why the analysis
+    stopped; each operational failure adds its own reason, and reports no result.
+    """
+    stopped = [
+        f"the check stopped at its first defect ({rule_of(defect).id}); "
+        "later sources were not evaluated"
+        for defect in defects
+    ]
+    stopped += [
+        f"the check failed on an operational error, {type(failure).__name__}: "
+        f"{_safe_exception_text(failure)}"
+        for failure in failures
+    ]
     _write_check_report(
-        declaration_check_sarif(
-            *errors,
-            execution_successful=execution_successful,
-        )
+        declaration_check_sarif(defects, manifest=manifest, stopped=stopped)
     )
-    raise typer.Exit(code=code) from errors[0]
+    raise typer.Exit(code=code) from (defects or failures)[0]
 
 
 def _write_check_report(content: bytes) -> None:
