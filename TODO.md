@@ -30,6 +30,8 @@ The following work is complete.
 
 ## Next steps
 
+- [ ] **Give the test fixtures a neutral namespace.** The fixtures of `tests/test_declarations_check_cli.py` use the namespace `geonexus`, the name of a consumer of Eutaxis. Vitruv reports each such name as a dependency of Eutaxis on that consumer, since a tool must not name its consumers. Replace the namespace by a neutral name, then run `vitruv boundaries check --table dev-hub/vitruv.yml --workspace ~/Documents` from Oikos and confirm that it no longer reports Eutaxis for `geonexus`.
+- [ ] **Take the error class of the registry checker from the rules of the log.** [The registry checker](src/eutaxis/declarations/registry_checker.py) gives each class of source error a value of `error-class` through `_SOURCE_ERROR_CLASSES`. [The findings of the log](src/eutaxis/declarations/findings.py) map the same classes to their rules through `_RULE_OF_CLASS`. Derive the value from `rule_of`, so that the two tables cannot diverge. The values of `error-class` stay those of [the contract of the registry checker](src/eutaxis/data/declarations/v1/declaration-registry.yaml); `tests/test_packaged_declaration_contract.py` checks them.
 - [ ] Let a consumer repository, such as Geonexus, hold `decision` declarations. Validate them with `eutaxis declarations check` outside Oikos, and render a Markdown reading view of each, showing its drivers, its options, the assessment of each option and its verdict. Geonexus migrates its decision records once both work.
 - [ ] Stabilize the prompt-family layout and starter templates
 - [ ] Implement scaffold CLI command for prompt-composition projects
