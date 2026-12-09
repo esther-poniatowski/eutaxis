@@ -5,6 +5,10 @@
 *.tmp
 *.temp
 
+## Agent task workspaces
+.agent-tmp/
+.agent-work/
+
 ## Credentials
 .git-credentials
 
