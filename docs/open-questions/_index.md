@@ -22,6 +22,7 @@ Open questions for the eutaxis cross-agent compiler that the current ADR set doe
 | [behavioural-validation](behavioural-validation.md) | Medium | None (contract reframed via golden-file review) | Open as follow-up |
 | [substrate-volatility-tracking](substrate-volatility-tracking.md) | Low | None | Open |
 | [claude-md-cumulative-loading-semantics](claude-md-cumulative-loading-semantics.md) | Medium | Phase 1 (Claude-side always-on adapter) | Open |
+| [hosted-session-instruction-delivery](hosted-session-instruction-delivery.md) | Medium-High | None (blocking for cross-surface coverage claims) | Leaning — emit a staged export, deposit manually |
 
 ## Resolved records
 
