@@ -695,6 +695,35 @@ def test_unstaged_gitmodules_change_is_rejected(
             _open(trusted, lock, files)
 
 
+def test_generation_rejects_git_metadata_changed_between_passes(
+    git_workspace: tuple[Path, GitLock, tuple[tuple[str, str], ...]],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    workspace, lock, files = git_workspace
+    gitmodules = workspace / ".gitmodules"
+    initial_read = git_transport_module._initial_read
+    baseline = _fd_count()
+
+    def read_then_change(*args, **kwargs):
+        initial = initial_read(*args, **kwargs)
+        gitmodules.write_bytes(gitmodules.read_bytes() + b"\n")
+        return initial
+
+    monkeypatch.setattr(git_transport_module, "_initial_read", read_then_change)
+    for trusted in _trusted(workspace):
+        with (
+            trusted.retain_directory(".") as root,
+            trusted.retain_directory(lock.registered_path) as source,
+        ):
+            carriers = tuple(source.read_authoritative(path) for path, _ in files)
+            with pytest.raises(ByteCarrierError, match="verification"):
+                git_transport_module._observe_git_submodule_generation(
+                    trusted, root, source, carriers
+                )
+
+    assert _fd_count() == baseline
+
+
 def test_missing_committed_path_is_rejected_before_binding(
     git_workspace: tuple[Path, GitLock, tuple[tuple[str, str], ...]],
 ) -> None:

@@ -528,14 +528,14 @@ def test_workspace_generation_rejects_wrong_extension_identity(
         workspace.close()
 
 
-def test_workspace_generation_rejects_git_before_reading(tmp_path: Path) -> None:
+def test_workspace_generation_rejects_missing_git_metadata(tmp_path: Path) -> None:
     manifest, _facet, _declaration = _write_workspace(
         tmp_path,
         kind="git-submodule",
     )
     workspace = _trusted_directory_from_workspace_path(str(tmp_path))
     try:
-        with pytest.raises(AcquisitionContractError, match="Git observer"):
+        with pytest.raises(ByteCarrierError, match=r"\.git"):
             generation_module._observe_workspace_generation(workspace, manifest)
     finally:
         workspace.close()
@@ -735,6 +735,8 @@ def test_workspace_generation_rejects_reordered_evidence_with_matching_lock(
         substituted_lock = generation_module._source_lock_from_files(
             source.manifest,
             substituted_files,
+            (),
+            None,
         )
         substituted_source = source._replace(
             lock=substituted_lock,

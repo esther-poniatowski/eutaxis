@@ -1,4 +1,4 @@
-"""Observe manifest-declared non-Git resources for lock generation."""
+"""Observe manifest-declared external resources for lock generation."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from .acquisition_contract import (
     ExternalSourceManifest,
     FacetConstituentLock,
     FacetExtensionManifest,
+    GitLock,
     LockedFile,
     LockedResource,
     ResourceManifest,
@@ -35,6 +36,7 @@ from .byte_carriers import (
 )
 from .exceptions import AcquisitionContractError
 from .facets import FacetRegistry, load_facet_registry_bytes
+from .git_transport import _observe_git_submodule_generation
 
 
 class _ObservedGenerationSource(NamedTuple):
@@ -65,7 +67,7 @@ class _ObservedGenerationExtension(NamedTuple):
 
 
 class _WorkspaceGenerationState(NamedTuple):
-    """Retain one complete non-Git generation observation."""
+    """Retain one complete external generation observation."""
 
     workspace: TrustedDirectory
     workspace_root_path: str
@@ -78,7 +80,7 @@ class _WorkspaceGenerationState(NamedTuple):
 
 
 class _WorkspaceGenerationObservation:
-    """Represent authenticated workspace or vendored lock-generation evidence."""
+    """Represent authenticated external lock-generation evidence."""
 
     __slots__ = ("__weakref__",)
 
@@ -107,16 +109,9 @@ def _observe_workspace_generation(
     workspace: TrustedDirectory,
     manifest: AcquisitionManifest,
 ) -> _WorkspaceGenerationObservation:
-    """Observe all manifest-declared workspace and vendored resources twice."""
+    """Observe all manifest-declared external resources twice."""
     _require_manifest_state(manifest)
     manifest_state = identity_value_state(manifest)
-    for position, source in enumerate(manifest.sources):
-        if source.kind is AcquisitionKind.GIT_SUBMODULE:
-            _fail(
-                f"$.sources[{position}].kind",
-                "Git-submodule generation requires the Git observer",
-            )
-
     with ExitStack() as stack:
         workspace_root = stack.enter_context(workspace.retain_directory("."))
         workspace_root_path, workspace_root_identity = _issued_retained_context(
@@ -149,6 +144,34 @@ def _observe_workspace_generation(
             for source, root in zip(manifest.sources, roots, strict=True)
         )
 
+        extensions_by_source: list[list[AuthoritativeByteCarrier]] = [
+            [] for _ in manifest.sources
+        ]
+        for extension, carrier in zip(
+            manifest.facet_extensions, extension_authoritative, strict=True
+        ):
+            extensions_by_source[source_by_namespace[extension.namespace]].append(
+                carrier
+            )
+        git_locks = tuple(
+            _observe_git_submodule_generation(
+                workspace,
+                workspace_root,
+                root,
+                tuple(extensions) + declarations + resources,
+            )
+            if source.kind is AcquisitionKind.GIT_SUBMODULE
+            else None
+            for source, root, extensions, declarations, resources in zip(
+                manifest.sources,
+                roots,
+                extensions_by_source,
+                declaration_authoritative,
+                resource_authoritative,
+                strict=True,
+            )
+        )
+
         for source_position, (source, carriers) in enumerate(
             zip(manifest.sources, resource_authoritative, strict=True)
         ):
@@ -162,11 +185,12 @@ def _observe_workspace_generation(
                 )
 
         source_locks = tuple(
-            _source_lock(source, declaration_carriers, resource_carriers)
-            for source, declaration_carriers, resource_carriers in zip(
+            _source_lock(source, declaration_carriers, resource_carriers, git)
+            for source, declaration_carriers, resource_carriers, git in zip(
                 manifest.sources,
                 declaration_authoritative,
                 resource_authoritative,
+                git_locks,
                 strict=True,
             )
         )
@@ -179,7 +203,12 @@ def _observe_workspace_generation(
             )
         )
         extension_locks = tuple(
-            _extension_lock(extension, carrier.sha256, registry)
+            _extension_lock(
+                extension,
+                carrier.sha256,
+                registry,
+                git_locks[source_by_namespace[extension.namespace]],
+            )
             for extension, carrier, registry in zip(
                 manifest.facet_extensions,
                 extension_authoritative,
@@ -387,8 +416,9 @@ def _source_lock(
     manifest: ExternalSourceManifest,
     carriers: tuple[AuthoritativeByteCarrier, ...],
     resource_carriers: tuple[AuthoritativeByteCarrier, ...],
+    git: GitLock | None,
 ) -> ExternalSourceLock:
-    """Derive one non-Git source lock from ordered authoritative carriers."""
+    """Derive one source lock from ordered authoritative carriers."""
     files = tuple(
         LockedFile(path, carrier.sha256)
         for path, carrier in zip(manifest.files, carriers, strict=True)
@@ -406,23 +436,24 @@ def _source_lock(
             strict=True,
         )
     )
-    return _source_lock_from_files(manifest, files, resources)
+    return _source_lock_from_files(manifest, files, resources, git)
 
 
 def _source_lock_from_files(
     manifest: ExternalSourceManifest,
     files: tuple[LockedFile, ...],
-    resources: tuple[LockedResource, ...] = (),
+    resources: tuple[LockedResource, ...],
+    git: GitLock | None,
 ) -> ExternalSourceLock:
-    """Derive one non-Git source lock from detached ordered file values."""
+    """Derive one source lock from detached ordered file values."""
     content = source_content_revision(manifest.namespace, files, resources)
     return ExternalSourceLock(
-        _external_source_acquisition_revision(manifest, content, None),
+        _external_source_acquisition_revision(manifest, content, git),
         content,
         files,
         manifest.kind,
         manifest.namespace,
-        None,
+        git,
         resources,
     )
 
@@ -458,8 +489,9 @@ def _extension_lock(
     manifest: FacetExtensionManifest,
     sha256: str,
     registry: FacetRegistry,
+    git: GitLock | None,
 ) -> FacetConstituentLock:
-    """Derive one non-Git facet-extension lock from retained bytes."""
+    """Derive one facet-extension lock from retained bytes and its source."""
     content = facet_content_revision(
         registry.id,
         manifest.namespace,
@@ -468,7 +500,7 @@ def _extension_lock(
         sha256,
     )
     return FacetConstituentLock(
-        _facet_extension_acquisition_revision(manifest, content, None),
+        _facet_extension_acquisition_revision(manifest, content, git),
         content,
         registry.id,
         manifest.kind.value,
@@ -572,6 +604,7 @@ def _authenticate_source(source: _ObservedGenerationSource) -> None:
         source.manifest,
         tuple(observed_files),
         tuple(observed_resources),
+        source.lock.git,
     )
     if expected != source.lock:
         _fail(f"$.sources[{source.position}]", "observed source lock is invalid")
@@ -607,6 +640,7 @@ def _authenticate_extension(
         extension.manifest,
         snapshot[2],
         extension.registry,
+        owner.lock.git,
     )
     if expected != extension.lock:
         _fail(location, "observed extension lock is invalid")

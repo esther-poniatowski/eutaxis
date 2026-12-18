@@ -7,6 +7,7 @@ import resource
 import stat
 import tempfile
 import time
+from contextlib import ExitStack
 from dataclasses import dataclass
 from threading import Lock
 from types import TracebackType
@@ -206,34 +207,9 @@ class _GitSubmoduleSession:
             state = _session_state(self)
             if state.phase != "open" or state.worktree_carriers is not None:
                 _fail("$.git", "Git session cannot accept worktree carriers")
-            if type(carriers) is not tuple or len(carriers) != len(
-                state.expected_files
-            ):
-                _fail("$.git.files", "worktree carrier sequence differs")
-            root_path, root_identity = _issued_retained_context(state.source)
-            blobs = state.observation.blobs
-            for index, (carrier, expected, blob) in enumerate(
-                zip(carriers, state.expected_files, blobs, strict=True)
-            ):
-                carrier_root, carrier_identity, snapshot = (
-                    _authoritative_carrier_context(carrier)
-                )
-                if carrier_root != root_path or carrier_identity != root_identity:
-                    _fail(
-                        f"$.git.files[{index}]",
-                        "worktree carrier belongs to another source root",
-                    )
-                path, digest = expected
-                if snapshot[0] != path or snapshot[2] != digest:
-                    _fail(
-                        f"$.git.files[{index}]",
-                        "worktree carrier differs from the locked file",
-                    )
-                if blob.path != path or blob.data != snapshot[1]:
-                    _fail(
-                        f"$.git.files[{index}]",
-                        "worktree bytes differ from the locked commit blob",
-                    )
+            _bind_worktree_carriers(
+                state.source, state.expected_files, state.observation.blobs, carriers
+            )
             _SESSION_AUTHORITIES.issue(
                 self,
                 _SessionState(*state[:-1], carriers),
@@ -433,6 +409,110 @@ def _open_git_submodule_session(
         except BaseException as cleanup:
             raise primary from cleanup
         raise
+
+
+def _observe_git_submodule_generation(
+    workspace: TrustedDirectory,
+    workspace_root: RetainedDirectory,
+    source: RetainedDirectory,
+    carriers: tuple[AuthoritativeByteCarrier, ...],
+) -> GitLock:
+    """Derive a lock from local selectors and prove it with the locked reader."""
+    source_path, _ = _issued_retained_context(source)
+    if source_path == ".git" or source_path.startswith(".git/"):
+        _fail("$.git.registered-path", "source root cannot be inside parent Git data")
+    executable = _select_git_executable()
+    files = _validate_expected_files(
+        tuple((carrier.path, carrier.sha256) for carrier in carriers)
+    )
+    with ExitStack() as stack:
+        parent = stack.enter_context(workspace.retain_directory(".git"))
+        gitmodules_path = ".gitmodules"
+        gitmodules = workspace_root.read_authoritative(gitmodules_path)
+        registrations = gitmodules_registrations(
+            _parse_config(workspace, executable, gitmodules.data, "$.git.gitmodules"),
+            location="$.git.gitmodules",
+        )
+        matches = [item for item in registrations if item.path == source_path]
+        if len(matches) != 1:
+            _fail("$.git.gitmodules", "source root requires a unique registration")
+        object_format = validate_git_repository_config(
+            _parse_config(
+                workspace,
+                executable,
+                parent.read_authoritative("config").data,
+                "$.git.parent-config",
+            ),
+            expected_worktree=None,
+            git_directory=".git",
+            location="$.git.parent-config",
+        ).object_format
+        gitlink = require_index_entry(
+            parse_git_index(
+                parent.read_authoritative("index").data,
+                object_format=object_format,
+                location="$.git.parent-index",
+            ),
+            path=source_path,
+            admitted_modes=frozenset({0o160000}),
+            location="$.git.parent-index.gitlink",
+        )
+        lock = GitLock(
+            object_format=object_format,
+            commit=gitlink.object_id,
+            gitmodules_path=gitmodules_path,
+            gitmodules_sha256=gitmodules.sha256,
+            registered_name=matches[0].name,
+            registered_path=source_path,
+            parent_index_mode="160000",
+            parent_index_gitlink=gitlink.object_id,
+        )
+        git = _snapshot_git_lock(lock)
+        nested = stack.enter_context(
+            workspace.retain_directory(f".git/modules/{git.registered_name}")
+        )
+        initial = _initial_read(
+            workspace, workspace_root, source, parent, nested, git, files, executable
+        )
+        _bind_worktree_carriers(source, files, initial.observation.blobs, carriers)
+        _repeat_read(
+            workspace,
+            {
+                "workspace": workspace_root,
+                "source": source,
+                "parent": parent,
+                "nested": nested,
+            },
+            git,
+            files,
+            executable,
+            initial,
+        )
+    return lock
+
+
+def _bind_worktree_carriers(
+    source: RetainedDirectory,
+    files: tuple[tuple[str, str], ...],
+    blobs: tuple[_CommittedBlob, ...],
+    carriers: tuple[AuthoritativeByteCarrier, ...],
+) -> None:
+    if type(carriers) is not tuple or len(carriers) != len(files):
+        _fail("$.git.files", "worktree carrier sequence differs")
+    root_path, root_identity = _issued_retained_context(source)
+    for index, (carrier, (path, digest), blob) in enumerate(
+        zip(carriers, files, blobs, strict=True)
+    ):
+        carrier_root, carrier_identity, snapshot = _authoritative_carrier_context(
+            carrier
+        )
+        location = f"$.git.files[{index}]"
+        if carrier_root != root_path or carrier_identity != root_identity:
+            _fail(location, "worktree carrier belongs to another source root")
+        if snapshot[0] != path or snapshot[2] != digest:
+            _fail(location, "worktree carrier differs from the locked file")
+        if blob.path != path or blob.data != snapshot[1]:
+            _fail(location, "worktree bytes differ from the locked commit blob")
 
 
 def _initial_read(
@@ -664,32 +744,14 @@ def _verify_session(state: _SessionState) -> _EvidenceState:
         _fail("$.git", "source contract state changed during acquisition")
     if identity_value_state(state.git_lock) != state.git_lock_state:
         _fail("$.git", "Git lock state changed during acquisition")
-    metadata_evidence: list[VerifiedByteCarrier] = []
-    verification_metadata: list[_MetadataCarrier] = []
-    roots = _root_mapping(state)
-    for item in state.metadata:
-        evidence = roots[item.root].verify(item.carrier)
-        metadata_evidence.append(evidence)
-        verification_metadata.append(
-            _MetadataCarrier(item.root, item.path, evidence.verification)
-        )
-    for absence in state.absences:
-        if roots[absence.root].read_optional_authoritative(absence.path) is not None:
-            _fail(
-                f"$.git.{absence.root}.{absence.path}",
-                "previously absent metadata appeared",
-            )
-    repeated = _observe(
+    metadata_evidence = _repeat_read(
         state.workspace_capability,
-        state.parent_git,
-        state.nested_git,
-        tuple(verification_metadata),
+        _root_mapping(state),
         state.git,
         state.expected_files,
         state.executable,
+        _InitialRead(state.metadata, state.absences, state.observation),
     )
-    if repeated != state.observation:
-        _fail("$.git", "repeated Git transport observation differs")
     assert state.worktree_carriers is not None
     worktree_evidence = tuple(
         state.source.verify(carrier) for carrier in state.worktree_carriers
@@ -707,9 +769,38 @@ def _verify_session(state: _SessionState) -> _EvidenceState:
         state.git,
         state.expected_files,
         state.observation,
-        tuple(metadata_evidence),
+        metadata_evidence,
         worktree_evidence,
     )
+
+
+def _repeat_read(
+    workspace: TrustedDirectory,
+    roots: dict[str, RetainedDirectory],
+    git: _GitLockSnapshot,
+    files: tuple[tuple[str, str], ...],
+    executable: _GitExecutable,
+    initial: _InitialRead,
+) -> tuple[VerifiedByteCarrier, ...]:
+    metadata_evidence = tuple(
+        roots[item.root].verify(item.carrier) for item in initial.metadata
+    )
+    metadata = tuple(
+        _MetadataCarrier(item.root, item.path, evidence.verification)
+        for item, evidence in zip(initial.metadata, metadata_evidence, strict=True)
+    )
+    for absence in initial.absences:
+        if roots[absence.root].read_optional_authoritative(absence.path) is not None:
+            _fail(
+                f"$.git.{absence.root}.{absence.path}",
+                "previously absent metadata appeared",
+            )
+    repeated = _observe(
+        workspace, roots["parent"], roots["nested"], metadata, git, files, executable
+    )
+    if repeated != initial.observation:
+        _fail("$.git", "repeated Git transport observation differs")
+    return metadata_evidence
 
 
 def _resolve_head(

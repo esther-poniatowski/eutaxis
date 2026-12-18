@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 
 import pytest
@@ -13,6 +15,7 @@ import eutaxis.declarations.byte_carriers as carrier_module
 import eutaxis.declarations.generation_candidate as candidate_module
 from eutaxis.cli import app
 from eutaxis.declarations.exceptions import AcquisitionContractError
+from tests.test_git_transport import _git
 
 
 def _write_workspace(root: Path) -> str:
@@ -101,6 +104,105 @@ def _invoke(root: Path, manifest: str, *mode: str):
             *mode,
         ],
     )
+
+
+def test_lock_command_binds_git_submodule_and_rejects_dirty_resource(
+    tmp_path: Path,
+) -> None:
+    seed = tmp_path / "seed"
+    seed.mkdir()
+    manifest = _write_workspace(seed)
+    resource = "declarations/note.py"
+    (seed / resource).write_text("# Committed reference text.\n", encoding="utf-8")
+    workspace = tmp_path / "workspace"
+    workspace.mkdir()
+    for repo in (seed, workspace):
+        _git(repo, "init", "--object-format=sha1")
+        _git(repo, "config", "user.name", "Test")
+        _git(repo, "config", "user.email", "test@example.invalid")
+    _git(seed, "add", ".")
+    _git(seed, "commit", "-m", "Seed declarations")
+    name = "declaration-source"
+    source = "vendor/library"
+    _git(
+        workspace,
+        "-c",
+        "protocol.file.allow=always",
+        "submodule",
+        "add",
+        "--name",
+        name,
+        str(seed),
+        source,
+    )
+    (workspace / "declarations").mkdir()
+    (workspace / manifest).write_text(
+        (seed / manifest).read_text(encoding="utf-8")
+        .replace("kind: workspace", "kind: git-submodule")
+        .replace("root: .", f"root: {source}")
+        + "    resources:\n"
+        + "      - id: oikos/note\n"
+        + f"        path: {resource}\n"
+        + '        media-type: "text/x-python; charset=utf-8"\n',
+        encoding="utf-8",
+    )
+    lock_path = "declarations/acquisition.lock.json"
+    destination = workspace / lock_path
+    dirty_path = workspace / source / resource
+    clean = dirty_path.read_bytes()
+    dirty_path.write_bytes(b"# Changed reference text.\n")
+
+    rejected = _invoke(workspace, manifest, "--output", lock_path)
+
+    assert rejected.exit_code == 1, rejected.stderr
+    assert "committed blob digest differs" in rejected.stderr
+    assert not destination.exists()
+    dirty_path.write_bytes(clean)
+
+    generated = _invoke(workspace, manifest, "--output", lock_path)
+
+    assert generated.exit_code == 0, generated.stderr
+    assert _invoke(workspace, manifest, "--check", lock_path).exit_code == 0
+    lock = json.loads(destination.read_bytes())
+    source_lock = lock["sources"][0]
+    commit = _git(seed, "rev-parse", "HEAD").decode().strip()
+    gitmodules = (workspace / ".gitmodules").read_bytes()
+    assert source_lock["git"] == {
+        "commit": commit,
+        "gitmodules-path": ".gitmodules",
+        "gitmodules-sha256": "sha256:" + hashlib.sha256(gitmodules).hexdigest(),
+        "object-format": "sha1",
+        "parent-index-gitlink": commit,
+        "parent-index-mode": "160000",
+        "registered-name": name,
+        "registered-path": source,
+    }
+    _git(
+        workspace / source,
+        "-c",
+        "user.name=Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "--allow-empty",
+        "-m",
+        "Change transport revision only",
+    )
+    _git(workspace, "add", source)
+
+    regenerated = _invoke(workspace, manifest)
+
+    assert regenerated.exit_code == 0, regenerated.stderr
+    successor = json.loads(regenerated.stdout_bytes)
+    for before, after in (
+        (source_lock, successor["sources"][0]),
+        (
+            lock["facet-registry"]["extensions"][0],
+            successor["facet-registry"]["extensions"][0],
+        ),
+    ):
+        assert before["content-revision"] == after["content-revision"]
+        assert before["acquisition-revision"] != after["acquisition-revision"]
 
 
 def test_lock_stdout_is_exact_canonical_bytes(tmp_path: Path) -> None:
