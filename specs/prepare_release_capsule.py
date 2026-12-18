@@ -31,8 +31,8 @@ from eutaxis.declarations.external_result import (
 )
 from eutaxis.declarations.semantic_comparison import _semantic_objects
 
-from .release_semantics import encode_differences, encode_snapshot
-from .verify_release_capsule import (
+from eutaxis.releases.release_semantics import encode_differences, encode_snapshot
+from eutaxis.releases.verify_release_capsule import (
     _digest,
     _load_record,
     _locked_workspace_files,

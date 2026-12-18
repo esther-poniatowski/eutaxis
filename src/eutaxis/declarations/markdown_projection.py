@@ -47,6 +47,7 @@ class _RenderedCumulativeMarkdown:
 
     artifact: CumulativeArtifact
     contributors: tuple[str, ...]
+    fragments: tuple[tuple[str, str], ...]
 
 
 @dataclass(frozen=True)
@@ -107,6 +108,7 @@ def _render_cumulative_markdown(
     return _RenderedCumulativeMarkdown(
         artifact=assemble_cumulative_artifact(plan, fragments),
         contributors=tuple(contributors),
+        fragments=tuple(fragments.items()),
     )
 
 

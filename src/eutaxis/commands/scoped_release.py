@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import os
 import shutil
-import stat
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import asdict, dataclass
@@ -15,13 +14,12 @@ from typing import Literal
 
 from .exceptions import CommandError
 from .models import InstallRecord
-from .registry import Registry
+from .registry import Registry, RegistrySnapshot
 from .synchronization import (
     SkillTargetObservation,
     _atomic_exchange,
     _observe_skill_target,
     _reject_aliased_or_overlapping_targets,
-    _require_stable_stat,
 )
 
 
@@ -60,14 +58,6 @@ class ScopedSkillTarget:
 
 _Row = dict[str, object]
 _RegistryKey = tuple[object, object, object, object]
-
-
-@dataclass(frozen=True)
-class _RegistrySnapshot:
-    """Keep the original bytes and mode for a guarded exchange."""
-
-    content: bytes
-    mode: int
 
 
 class ScopedSkillRelease:
@@ -134,8 +124,8 @@ class ScopedSkillRelease:
     def verify(self, phase: Literal["before", "after"]) -> None:
         """Check that the complete selected population matches one release side."""
         _require_phase(phase)
-        registry = _read_registry(self.registry_path)
-        rows = _decode_registry(registry)
+        registry = RegistrySnapshot.capture(self.registry_path)
+        rows = registry.rows()
         if self._rows_for_phase(rows, phase) != rows:
             raise CommandError(
                 f"Installed Skill registry does not match the {phase} release"
@@ -146,14 +136,14 @@ class ScopedSkillRelease:
                 raise CommandError(
                     f"Installed Skill tree does not match the {phase} release: {target.path}"
                 )
-        if _read_registry(self.registry_path) != registry:
+        if RegistrySnapshot.capture(self.registry_path) != registry:
             raise CommandError("Registry changed during scoped verification")
 
     def transition(self, phase: Literal["before", "after"]) -> tuple[Path, ...]:
         """Publish the selected phase and return paths holding displaced files."""
         _require_phase(phase)
-        registry = _read_registry(self.registry_path)
-        rows = _decode_registry(registry)
+        registry = RegistrySnapshot.capture(self.registry_path)
+        rows = registry.rows()
         updated = self._rows_for_phase(rows, phase)
         observed = {
             target.path: _observe_skill_target(target.path) for target in self.targets
@@ -192,7 +182,7 @@ class ScopedSkillRelease:
             )
         if updated != rows:
             stage = _stage_path(self.registry_path, self.registry_path.parent)
-            staged_registry = _RegistrySnapshot(
+            staged_registry = RegistrySnapshot(
                 (json.dumps(updated, indent=2) + "\n").encode("utf-8"),
                 registry.mode,
             )
@@ -200,13 +190,13 @@ class ScopedSkillRelease:
             stage.chmod(registry.mode)
             _flush(stage)
             stages.append(
-                (stage, self.registry_path, registry, staged_registry, _read_registry)
+                (stage, self.registry_path, registry, staged_registry, RegistrySnapshot.capture)
             )
 
         for stage, target_path, observation, staged, observe in stages:
             _exchange(stage, target_path, observation, staged, observe)
         self.verify(phase)
-        if _decode_registry(_read_registry(self.registry_path)) != updated:
+        if RegistrySnapshot.capture(self.registry_path).rows() != updated:
             raise CommandError("Registry changed during scoped publication")
         return tuple(stage for stage, _, _, _, _ in stages)
 
@@ -281,34 +271,6 @@ def _require_canonical(path: Path) -> None:
         raise CommandError(f"Expected a canonical absolute path: {path}")
 
 
-def _read_registry(path: Path) -> _RegistrySnapshot:
-    """Read a regular registry file and reject replacement during observation."""
-    _require_canonical(path)
-    with os.fdopen(
-        os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb"
-    ) as stream:
-        start = os.fstat(stream.fileno())
-        if not stat.S_ISREG(start.st_mode):
-            raise CommandError(f"Expected a regular Skill registry: {path}")
-        content = stream.read()
-        _require_stable_stat(start, os.fstat(stream.fileno()), path)
-        _require_stable_stat(start, path.lstat(), path)
-    return _RegistrySnapshot(content, stat.S_IMODE(start.st_mode))
-
-
-def _decode_registry(snapshot: _RegistrySnapshot) -> list[_Row]:
-    """Decode rows without discarding unrelated fields."""
-    try:
-        rows = json.loads(snapshot.content)
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise CommandError(
-            f"Cannot read the installed Skill registry: {error}"
-        ) from error
-    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
-        raise CommandError("Expected the Skill registry to contain a list of objects")
-    return rows
-
-
 def _stage_path(target: Path, directory: Path) -> Path:
     """Allocate a private stage on the target filesystem."""
     directory.mkdir(exist_ok=True)
@@ -340,7 +302,7 @@ def _flush_tree(stage: Path) -> None:
         _flush(directory)
 
 
-_Observation = SkillTargetObservation | _RegistrySnapshot
+_Observation = SkillTargetObservation | RegistrySnapshot
 
 
 def _exchange(

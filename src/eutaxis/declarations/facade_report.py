@@ -52,6 +52,7 @@ class ResolvedCumulativeSource:
     content: bytes
     sha256: str
     contributors: tuple[str, ...] = ()
+    fragments: tuple[tuple[str, str], ...] = ()
 
     @property
     def text(self) -> str:
@@ -177,6 +178,7 @@ def _resolved_cumulative_source(
         content=content,
         sha256="sha256:" + hashlib.sha256(content).hexdigest(),
         contributors=artifact.contributors,
+        fragments=artifact.fragments,
     )
 
 

@@ -14,7 +14,7 @@ from eutaxis.declarations.byte_carriers import _trusted_directory_from_workspace
 from eutaxis.declarations.canonical_json import jcs_bytes
 from eutaxis.declarations.exceptions import AcquisitionContractError, ByteCarrierError
 
-from .verify_release_capsule import _load_record, _open_bundle_blobs, verify_capsule
+from eutaxis.releases.verify_release_capsule import _load_record, _open_bundle_blobs, verify_capsule
 
 
 @dataclass(frozen=True)

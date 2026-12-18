@@ -36,7 +36,7 @@ from .release_activation_store import (
     update_target,
     validate_targets,
 )
-from .verify_release_capsule import _digest
+from eutaxis.releases.verify_release_capsule import _digest
 
 
 class ActivationError(ValueError):

@@ -52,6 +52,7 @@ class _ExternalArtifactState(NamedTuple):
     artifact: CumulativeArtifact
     artifact_state: object
     contributors: tuple[str, ...]
+    fragments: tuple[tuple[str, str], ...]
 
 
 class ExternalCumulativeCompositionPlan:
@@ -138,6 +139,11 @@ class ExternalCumulativeArtifact:
     def contributors(self) -> tuple[str, ...]:
         """Return declarations that supplied the artifact's visible content."""
         return _issued_external_artifact_state(self).contributors
+
+    @property
+    def fragments(self) -> tuple[tuple[str, str], ...]:
+        """Return ordered declaration IDs and their rendered Markdown blocks."""
+        return _issued_external_artifact_state(self).fragments
 
     def __copy__(self) -> NoReturn:
         raise TypeError("external cumulative artifacts cannot be copied")
@@ -309,6 +315,7 @@ def render_external_cumulative_markdowns(
                     plan_state,
                     item.artifact,
                     item.contributors,
+                    item.fragments,
                 )
                 issued.append(artifact)
                 _validate_external_artifact_success(artifact, plan, plan_state)
@@ -364,6 +371,7 @@ def _render_external_cumulative_markdown(
         plan_state,
         rendered.artifact,
         rendered.contributors,
+        rendered.fragments,
     )
 
 
@@ -457,6 +465,7 @@ def _issue_external_artifact(
     plan_state: _ExternalPlanState,
     artifact: CumulativeArtifact,
     contributors: tuple[str, ...],
+    fragments: tuple[tuple[str, str], ...] = (),
 ) -> ExternalCumulativeArtifact:
     result = object.__new__(ExternalCumulativeArtifact)
     state = _ExternalArtifactState(
@@ -465,6 +474,7 @@ def _issue_external_artifact(
         artifact,
         identity_value_state(artifact),
         contributors,
+        fragments,
     )
     try:
         token = _EXTERNAL_ARTIFACT_AUTHORITIES.issue(result, state)

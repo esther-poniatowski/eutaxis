@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from types import MappingProxyType
 
 from ..commands.adapters import AgentAdapter
-from ..commands.models import ArtifactFile, RenderedArtifact, SkillRenderInput
+from ..commands.models import ArtifactFile, CommandSource, RenderedArtifact, SkillRenderInput
 from ..commands.rendering import assemble_skill
 from ._structured_skill_rendering_common import (
     check_budgets as _check_budgets,
+    configured_source,
     host_scope as _host_scope,
     require_positive_budget as _require_positive_budget,
 )
@@ -24,6 +26,32 @@ from .structured_skill import (
 )
 
 CONTRACT_FILENAME = "references/contract.md"
+
+
+def configured_procedure_skill_source(
+    plan: StructuredSkillPlan, source_path: Path,
+) -> CommandSource:
+    """Project a procedure and its reviewed resources into configured Skill commands."""
+    state = _structured_skill_plan_authority_state(plan)
+
+    def project() -> CommandSource:
+        """Copy only the verified render input while the plan remains authoritative."""
+        try:
+            _require_same_skill_plan(plan, state)
+            effectful = bool(state.procedure.effects) or any(
+                operation.effects for operation in state.operations
+            )
+            result = configured_source(
+                _render_input(state), source_path, silent=effectful,
+                declarations=(state.procedure.id,),
+            )
+        except BaseException as error:
+            _raise_changed_plan(plan, state, error)
+            raise
+        _require_same_skill_plan(plan, state)
+        return result
+
+    return _authenticated_external_result_operation(state.resolution_state.acquisition, project)
 
 
 def render_structured_skill(
@@ -62,11 +90,7 @@ def _render_structured_skill_operation(
     try:
         _require_positive_budget(entrypoint_max_bytes, "entrypoint-max-bytes")
         _require_positive_budget(artifact_max_bytes, "artifact-max-bytes")
-        catalog_view = _AuthenticatedCatalogView(
-            declarations=state.catalog.declarations,
-            contracts=state.catalog.contracts,
-        )
-        source = _render_input(state, catalog_view)
+        source = _render_input(state)
         artifact = assemble_skill(source, adapter)
         _check_budgets(
             artifact,
@@ -101,11 +125,12 @@ def _raise_changed_plan(
         raise authority_error from error
 
 
-def _render_input(
-    state: _StructuredSkillPlanState,
-    catalog_view: _AuthenticatedCatalogView,
-) -> SkillRenderInput:
+def _render_input(state: _StructuredSkillPlanState) -> SkillRenderInput:
     """Project one authenticated plan into the shared artifact input."""
+    catalog_view = _AuthenticatedCatalogView(
+        declarations=state.catalog.declarations,
+        contracts=state.catalog.contracts,
+    )
     contract = (
         "# Complete procedure contract\n\n"
         + _render_procedure(

@@ -2,10 +2,35 @@
 
 from __future__ import annotations
 
-from ..commands.models import RenderedArtifact
+from pathlib import Path
+
+from ..commands.models import CommandSource, RenderedArtifact, SkillRenderInput, TargetsSpec
 from ..commands.rendering import ENTRYPOINT_FILENAME
 from .exceptions import CompositionError
 
+
+def configured_source(
+    projection: SkillRenderInput, source_path: Path, *,
+    silent: bool, declarations: tuple[str, ...],
+) -> CommandSource:
+    """Carry a literal structured projection through the configured Skill pipeline."""
+    return CommandSource(
+        name=projection.name,
+        description=projection.description,
+        invocation=projection.invocation,
+        failure_mode="silent" if silent else "visible",
+        required_visibility="pre-action" if silent else None,
+        scope_default=projection.scope,
+        targets=TargetsSpec(),
+        action=None,
+        body=projection.entrypoint_body,
+        source_path=source_path,
+        layer="config",
+        literal_body=True,
+        contract_file=projection.contract_file,
+        resources=projection.resources,
+        declaration_members=declarations,
+    )
 
 def host_scope(scope: str) -> str:
     """Translate declaration scope into the established adapter vocabulary."""

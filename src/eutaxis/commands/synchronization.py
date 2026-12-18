@@ -18,6 +18,7 @@ from pathlib import Path
 
 from .adapters import AgentAdapter
 from .exceptions import CommandError, OwnershipError
+from ._filesystem_observation import require_stable_stat as _require_stable_stat
 from .installer import (
     _install_artifact,
     _uninstall_command,
@@ -105,15 +106,8 @@ class SkillSyncManifest:
     @contextmanager
     def locked(self) -> Iterator[None]:
         """Serialize plans and writes across configuration manifests."""
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        lock_path = self.path.parent / "sync-manifests.lock"
-        descriptor = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o644)
-        try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX)
+        with _manifest_lock(self.path.parent):
             yield
-        finally:
-            fcntl.flock(descriptor, fcntl.LOCK_UN)
-            os.close(descriptor)
 
     def _load(self) -> dict[str, object]:
         if not self.path.is_file():
@@ -155,6 +149,26 @@ class SkillSyncManifest:
                 f"Skill sync manifest at {path} has invalid deployments."
             )
         return payload
+
+
+@contextmanager
+def _manifest_lock(directory: Path) -> Iterator[None]:
+    """Serialize access to the collection of configuration manifests."""
+    directory.mkdir(parents=True, exist_ok=True)
+    descriptor = os.open(directory / "sync-manifests.lock", os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        fcntl.flock(descriptor, fcntl.LOCK_EX)
+        yield
+    finally:
+        fcntl.flock(descriptor, fcntl.LOCK_UN)
+        os.close(descriptor)
+
+
+@contextmanager
+def skill_state_locked(state_dir: Path) -> Iterator[None]:
+    """Hold the complete Eutaxis Skill state lock for a coordinating caller."""
+    with _manifest_lock(state_dir / "sync-manifests"), Registry(state_dir).mutation_locked():
+        yield
 
 
 def _deployment_key(adapter: str, scope: str, project_root: Path) -> str:
@@ -862,17 +876,6 @@ def _descriptor_digest(descriptor: int) -> str:
 def _same_identity(first: os.stat_result, second: os.stat_result) -> bool:
     """Return whether two stat results identify the same filesystem object."""
     return (first.st_dev, first.st_ino) == (second.st_dev, second.st_ino)
-
-
-def _require_stable_stat(
-    initial: os.stat_result,
-    final: os.stat_result,
-    path: Path,
-) -> None:
-    """Reject identity, kind, mode, size, or write-time changes during a read."""
-    fields = ("st_dev", "st_ino", "st_mode", "st_size", "st_mtime_ns", "st_ctime_ns")
-    if any(getattr(initial, field) != getattr(final, field) for field in fields):
-        raise CommandError(f"Skill target changed during observation: {path}.")
 
 
 @dataclass(frozen=True)

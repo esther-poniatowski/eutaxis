@@ -105,11 +105,11 @@ def render_command(
     home: Path,
 ) -> RenderedArtifact:
     """Render a command source for one adapter as a multi-file artifact."""
+    if source.literal_body:
+        return render_literal_skill(source, adapter)
     check_failure_mode(source)
     body_context = _body_context(source, adapter.name, project_root, home)
     render_input = _command_render_input(source, adapter.name, body_context)
-    if source.literal_body:
-        return assemble_skill(render_input, adapter)
     adapter_files = tuple(adapter.sibling_files(render_input))
     rendered_body, rule_files, warnings = _layout_body(
         source,
@@ -128,6 +128,14 @@ def render_command(
         adapter_files,
         warnings=warnings,
     )
+
+
+def render_literal_skill(source: CommandSource, adapter: AgentAdapter) -> RenderedArtifact:
+    """Assemble a literal Skill without project or host path transformations."""
+    if not source.literal_body:
+        raise ValueError("Literal Skill rendering requires a literal source")
+    check_failure_mode(source)
+    return assemble_skill(_command_render_input(source, adapter.name, {}), adapter)
 
 
 def assemble_skill(
@@ -245,8 +253,8 @@ def _command_render_input(
             if source.literal_body
             else render_template(source.body, body_context)
         ),
-        contract_file=None,
-        resources=(),
+        contract_file=source.contract_file,
+        resources=source.resources,
         adapter_passthrough=adapter_passthrough,
     )
 

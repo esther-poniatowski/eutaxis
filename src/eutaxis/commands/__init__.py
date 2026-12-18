@@ -70,13 +70,14 @@ from .models import (
     RenderedArtifact,
     SkillRenderInput,
 )
-from .registry import Registry, RegistryCorruptedError
+from .registry import Registry, RegistryCorruptedError, RegistrySnapshot
 from .rendering import assemble_skill, check_failure_mode, render_command
 from .scoped_release import ScopedSkillRelease, ScopedSkillTarget, SkillReleaseSnapshot
 from .synchronization import (
     PreparedSkillSync,
     SkillSyncAction,
     SkillSyncManifest,
+    skill_state_locked,
     SkillTargetObservation,
     SkillPublicationReceipt,
     apply_prepared_skill_sync,
@@ -98,6 +99,7 @@ __all__ = [
     "OwnershipError",
     "Registry",
     "RegistryCorruptedError",
+    "RegistrySnapshot",
     "RenderedArtifact",
     "PreparedSkillSync",
     "SkillBudgetMeasurement",
@@ -107,6 +109,7 @@ __all__ = [
     "SkillRenderInput",
     "SkillSyncAction",
     "SkillSyncManifest",
+    "skill_state_locked",
     "SkillTargetObservation",
     "SkillPublicationReceipt",
     "TemplateError",

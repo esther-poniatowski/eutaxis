@@ -169,6 +169,11 @@ class CommandSource:
     literal_body: bool = False
     """Keep an authenticated structured projection free of Markdown source transforms."""
 
+    contract_file: ArtifactFile | None = None
+    resources: tuple[ArtifactFile, ...] = ()
+    declaration_members: tuple[str, ...] = ()
+    """Root and effective declarations in a structured projection."""
+
 
 @dataclass(frozen=True)
 class ArtifactFile:

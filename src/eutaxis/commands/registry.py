@@ -16,17 +16,57 @@ from __future__ import annotations
 import fcntl
 import json
 import os
+import stat
 from contextlib import contextmanager, nullcontext
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
 from .exceptions import CommandError
+from ._filesystem_observation import require_stable_stat
 from .models import InstallRecord
 
 
 class RegistryCorruptedError(CommandError):
     """Raised when the on-disk registry cannot be decoded as JSON."""
+
+
+@dataclass(frozen=True)
+class RegistrySnapshot:
+    """Retain the exact registry bytes and mode without dropping extra fields."""
+
+    content: bytes
+    mode: int
+
+    @classmethod
+    def capture(cls, path: Path) -> RegistrySnapshot:
+        """Read a regular registry file and reject replacement during observation."""
+        if path != path.resolve():
+            raise RegistryCorruptedError(
+                f"Expected a canonical absolute registry path: {path}"
+            )
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        with os.fdopen(os.open(path, flags), "rb") as stream:
+            start = os.fstat(stream.fileno())
+            if not stat.S_ISREG(start.st_mode):
+                raise RegistryCorruptedError(f"Expected a regular Skill registry: {path}")
+            content = stream.read()
+            require_stable_stat(start, os.fstat(stream.fileno()), path)
+            require_stable_stat(start, path.lstat(), path)
+        return cls(content, stat.S_IMODE(start.st_mode))
+
+    def rows(self) -> list[dict[str, object]]:
+        """Decode a fresh copy of the complete row list."""
+        try:
+            rows = json.loads(self.content)
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise RegistryCorruptedError(
+                f"Cannot read the installed Skill registry: {error}"
+            ) from error
+        if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+            raise RegistryCorruptedError("Expected the Skill registry to contain a list of objects")
+        return rows
 
 
 class Registry:
@@ -77,6 +117,10 @@ class Registry:
             )
             for row in raw
         ]
+
+    def snapshot(self) -> RegistrySnapshot:
+        """Capture the required on-disk registry while the caller owns the state lock."""
+        return RegistrySnapshot.capture(self.path)
 
     def upsert(self, record: InstallRecord) -> None:
         """Insert or replace the record for the same deployment target."""

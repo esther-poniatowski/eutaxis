@@ -10,11 +10,11 @@ from ..commands.models import (
     CommandSource,
     RenderedArtifact,
     SkillRenderInput,
-    TargetsSpec,
 )
 from ..commands.rendering import assemble_skill
 from ._structured_skill_rendering_common import (
     check_budgets,
+    configured_source,
     host_scope,
     require_positive_budget,
 )
@@ -102,19 +102,9 @@ def _configured_source_operation(
     try:
         source = _project_skill_input(state)
         silent = any(rule.failure_mode == "silent" for rule in state.rules)
-        result = CommandSource(
-            name=source.name,
-            description=source.description,
-            invocation=source.invocation,
-            failure_mode="silent" if silent else "visible",
-            required_visibility="pre-action" if silent else None,
-            scope_default=source.scope,
-            targets=TargetsSpec(),
-            action=None,
-            body=source.entrypoint_body,
-            source_path=source_path,
-            layer="config",
-            literal_body=True,
+        result = configured_source(
+            source, source_path, silent=silent,
+            declarations=(state.rule_set.id, *(rule.id for rule in state.rules)),
         )
     except BaseException as error:
         _raise_changed_plan(plan, state, error)

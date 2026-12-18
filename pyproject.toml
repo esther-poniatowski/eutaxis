@@ -65,6 +65,7 @@ where = ["src"]
 
 # Include non-Python data files shipped with the package
 [tool.setuptools.package-data]
+"eutaxis.releases" = ["*.schema.json"]
 eutaxis = [
     "data/**/*.md",
     "data/**/*.yaml",

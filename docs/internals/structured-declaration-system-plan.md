@@ -765,11 +765,11 @@ This phase ensures that no legacy unit or consumer remains unaccounted for.
 
 The verifier checks a capsule and its review packet against the [release contract](../adr/external-declaration-identity-and-acquisition.md#^reviewed-declaration-releases). The verifier covers packaged and workspace sources.
 
-The [draft capsule schema](../../specs/declaration-release-v1.draft.schema.json) identifies each stored payload by its digest. The verifier must validate each snapshot path before reading its bytes.
+The [draft capsule schema](../../src/eutaxis/releases/declaration-release-v1.draft.schema.json) identifies each stored payload by its digest. The verifier must validate each snapshot path before reading its bytes.
 
 The target map uses logical names. For each name, a digest identifies the exact file bytes and a null value records absence.
 
-The [draft review packet](../../specs/declaration-review-v1.draft.schema.json) binds the canonical capsule fields other than `review-packet`. The capsule records the digest of the complete packet.
+The [draft review packet](../../src/eutaxis/releases/declaration-review-v1.draft.schema.json) binds the canonical capsule fields other than `review-packet`. The capsule records the digest of the complete packet.
 
 The packet records distinct digests for semantics, authorized sources and consumer files. The first review can cite the legacy ledger. A successor review must bind both structured corpora and their typed diff.
 

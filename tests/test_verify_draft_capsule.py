@@ -9,8 +9,8 @@ import pytest
 from eutaxis.declarations.acquisition_contract import parse_acquisition_lock_bytes
 from eutaxis.declarations.canonical_json import jcs_bytes
 from eutaxis.declarations.exceptions import AcquisitionContractError, ByteCarrierError
-from specs import verify_release_capsule
-from specs.verify_release_capsule import ACQUISITION_FIELDS, verify_capsule
+from eutaxis.releases import verify_release_capsule
+from eutaxis.releases.verify_release_capsule import ACQUISITION_FIELDS, verify_capsule
 from tests.test_lock_cli import _invoke, _write_workspace
 
 

@@ -100,7 +100,6 @@ def load_configured_skill_sources(config: InstructionConfig) -> list[CommandSour
     from ..declarations import (
         ExternalAcquisitionResult,
         open_external_declaration_acquisition_from_path,
-        plan_structured_rule_skill,
         resolve_external_compilation_unit,
     )
     from ..declarations.exceptions import (
@@ -109,9 +108,7 @@ def load_configured_skill_sources(config: InstructionConfig) -> list[CommandSour
         DeclarationError,
         FacetRegistryError,
     )
-    from ..declarations.structured_rule_skill_rendering import (
-        configured_rule_skill_source,
-    )
+    from ..declarations.configured_skill_projection import project_configured_skill
     from ..skill_placement import SkillPlacementError
 
     sources: list[CommandSource] = []
@@ -142,13 +139,13 @@ def load_configured_skill_sources(config: InstructionConfig) -> list[CommandSour
                     declaration.composition_manifest,
                     declaration.context,
                 )
-                plan = plan_structured_rule_skill(resolution)
-                if plan.name != module.id:
+                source = project_configured_skill(resolution, path)
+                if source.name != module.id:
                     raise CommandRenderError(
                         f"Skill manifest {declaration.composition_manifest!r} targets "
-                        f"{plan.name!r}, expected task module {module.id!r}"
+                        f"{source.name!r}, expected task module {module.id!r}"
                     )
-                sources.append(configured_rule_skill_source(plan, path))
+                sources.append(source)
     except (
         AcquisitionContractError,
         ByteCarrierError,
