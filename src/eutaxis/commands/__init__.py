@@ -28,6 +28,8 @@ diff_artifact, diff_command, verify_artifact
     Filesystem-effecting operations guarded by ownership markers.
 prepare_skill_sync, apply_prepared_skill_sync, skill_write_transaction
     Deployment lock and rollback boundary for a complete Skill write set.
+ScopedSkillRelease, ScopedSkillTarget, SkillReleaseSnapshot
+    Publish reviewed versions of existing Skill trees under caller-held locks.
 is_eutaxis_owned
     Ownership predicate for an artifact directory.
 Registry
@@ -70,6 +72,7 @@ from .models import (
 )
 from .registry import Registry, RegistryCorruptedError
 from .rendering import assemble_skill, check_failure_mode, render_command
+from .scoped_release import ScopedSkillRelease, ScopedSkillTarget, SkillReleaseSnapshot
 from .synchronization import (
     PreparedSkillSync,
     SkillSyncAction,
@@ -98,6 +101,9 @@ __all__ = [
     "RenderedArtifact",
     "PreparedSkillSync",
     "SkillBudgetMeasurement",
+    "ScopedSkillRelease",
+    "ScopedSkillTarget",
+    "SkillReleaseSnapshot",
     "SkillRenderInput",
     "SkillSyncAction",
     "SkillSyncManifest",
