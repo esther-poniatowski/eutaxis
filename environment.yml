@@ -33,6 +33,8 @@ dependencies:
   - pip
   - pip:
       - hodegos @ git+https://github.com/esther-poniatowski/hodegos.git@a151a28010058fda08a652aea345422037ff0d3c
+      # Development dependency: Kleisis generates `specs/schema-registry.yml` (`kleisis materialize`)
+      - kleisis @ git+https://github.com/esther-poniatowski/kleisis.git@e69a5ecdbd41560177803e71a724712abb62adfb
       # Test dependency: the tests check the SARIF logs with `elenchos.profile`
       - elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@3f9fad9f820a208cc9db595612c3757f8aaf586a
 variables:
