@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `--dir` on `eutaxis scan` names the folder walked for instruction files.
 - The tests of `eutaxis declarations check` check its SARIF logs with `elenchos.profile`, the interface of the [findings profile of Elenchos](https://github.com/esther-poniatowski/elenchos/blob/main/docs/profile.md). Elenchos is a test dependency, pinned at commit `3f9fad9f` in `environment.yml` and in the extra `dev`. Each test asserts that its log breaks no rule of the profile.
 - The schema registry exports the contracts `eutaxis:query-packet@1` and `eutaxis:resolution-diagnostic@1`, since Kleisis requires the export of every owned contract.
+- The JSON Schema `configuration-v2.schema.json` publishes the contract `eutaxis:configuration@2` and lets a consumer validate its `eutaxis.yml`. The schema registry exports the contract. The legacy format `eutaxis:configuration@1` stays readable and has no schema.
 
 ### Changed
 

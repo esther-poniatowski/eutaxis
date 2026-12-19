@@ -1,0 +1,407 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eutaxis.dev/schemas/configuration-v2.schema.json",
+  "title": "Eutaxis configuration version 2",
+  "description": "The configuration file eutaxis.yml, which declares shared sources, per-agent sources, and output targets. Relative paths written in the file resolve against the root of the command.",
+  "type": "object",
+  "required": ["_schema"],
+  "properties": {
+    "_schema": {
+      "description": "The format of the file.",
+      "const": "eutaxis:configuration@2"
+    },
+    "root": {
+      "description": "Retired key, which Eutaxis rejects. The paths of the file resolve against the root of the command.",
+      "not": {}
+    },
+    "common_sources": {
+      "description": "Source entries shared across all agents.",
+      "$ref": "#/$defs/source-list"
+    },
+    "task_modules": {
+      "description": "Source entries compiled to Skill artifacts. No two entries share an id.",
+      "type": ["array", "null"],
+      "items": {"$ref": "#/$defs/task-module"}
+    },
+    "task_modules_heading": {
+      "description": "Heading of the pointer section that lists the task modules. Defaults to 'Task modules'.",
+      "$ref": "#/$defs/text"
+    },
+    "task_modules_intro": {
+      "description": "Text placed before the entries of the pointer section.",
+      "$ref": "#/$defs/text"
+    },
+    "task_modules_router_enabled": {
+      "description": "Set to false to suppress the pointer section. Defaults to true.",
+      "type": "boolean"
+    },
+    "skill_entrypoint_max_bytes": {
+      "description": "Optional byte limit of each rendered SKILL.md, checked by 'eutaxis skills budget'.",
+      "$ref": "#/$defs/optional-byte-limit"
+    },
+    "skill_loading_units": {
+      "description": "Finite task-specific Skill reads and their limits. No two units share a name, and the units that they include form no cycle.",
+      "type": ["array", "null"],
+      "items": {"$ref": "#/$defs/skill-loading-unit"}
+    },
+    "required_loading_routes": {
+      "description": "Routes that must be published to named Skill owners: each key names a loading unit, and its value names the required owner.",
+      "type": ["object", "null"],
+      "propertyNames": {"$ref": "#/$defs/slug"},
+      "additionalProperties": {"$ref": "#/$defs/slug"}
+    },
+    "instruction_chains": {
+      "description": "Generated targets plus project instruction files, each chain with the limit of its total bytes. No two chains share a name.",
+      "type": ["array", "null"],
+      "items": {"$ref": "#/$defs/instruction-chain"}
+    },
+    "reference_docs": {
+      "description": "Authoritative external reference documents, each with a local path and a GitHub fallback. No two documents share an id.",
+      "type": ["array", "null"],
+      "items": {"$ref": "#/$defs/reference-doc"}
+    },
+    "reference_docs_heading": {
+      "description": "Heading of the reference-document section. Defaults to 'Reference docs'.",
+      "$ref": "#/$defs/text"
+    },
+    "reference_docs_intro": {
+      "description": "Text placed before the entries of the reference-document section.",
+      "$ref": "#/$defs/text"
+    },
+    "rule_index_enabled": {
+      "description": "Set to true to generate the rule index. Defaults to false.",
+      "type": "boolean"
+    },
+    "rule_index_heading": {
+      "description": "Heading of the rule-index section. Defaults to 'Rule index'.",
+      "$ref": "#/$defs/text"
+    },
+    "rule_index_intro": {
+      "description": "Text placed before the entries of the rule index.",
+      "$ref": "#/$defs/text"
+    },
+    "rule_index_pointer": {
+      "description": "Text of the section that replaces the rule index in each agent output when rule_index_target is declared.",
+      "$ref": "#/$defs/text"
+    },
+    "rule_index_target": {
+      "description": "Output file of the standalone rule index. When omitted, each agent output holds the rule index.",
+      "oneOf": [
+        {"type": "null"},
+        {"$ref": "#/$defs/target"}
+      ]
+    },
+    "max_bytes": {
+      "description": "Maximum encoded size of the generated target of each agent that declares no max_bytes of its own.",
+      "$ref": "#/$defs/optional-byte-limit"
+    },
+    "strict_rule_labels": {
+      "description": "Set to true to fail generate and check on a rejected label line. Defaults to false.",
+      "type": "boolean"
+    },
+    "agents": {
+      "description": "Cumulative-file targets. No two agents share a name.",
+      "type": ["array", "null"],
+      "items": {"$ref": "#/$defs/agent"}
+    }
+  },
+  "$defs": {
+    "text": {"type": "string"},
+    "nonblank-text": {"type": "string", "pattern": "\\S"},
+    "slug": {
+      "description": "Lowercase slug.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*(?![\\s\\S])"
+    },
+    "byte-limit": {"type": "integer", "minimum": 1},
+    "optional-byte-limit": {"type": ["integer", "null"], "minimum": 1},
+    "text-list": {
+      "description": "List of strings. One string stands for a list that holds it alone.",
+      "type": ["array", "string", "null"],
+      "items": {"$ref": "#/$defs/text"}
+    },
+    "root-relative-path": {
+      "description": "Path that stays below the root: not absolute, and without a segment '..'.",
+      "type": "string",
+      "pattern": "\\S",
+      "not": {"pattern": "^/|(?:^|/)\\.\\.(?![^/])"}
+    },
+    "source-list": {
+      "type": ["array", "null"],
+      "items": {"$ref": "#/$defs/source"}
+    },
+    "source": {
+      "description": "Markdown source or declaration source. An entry that holds the key 'declaration' is a declaration source.",
+      "if": {"type": "object", "required": ["declaration"]},
+      "then": {"$ref": "#/$defs/declaration-entry"},
+      "else": {"$ref": "#/$defs/markdown-source"}
+    },
+    "markdown-source": {
+      "description": "Markdown source file: its path alone, or a mapping that also selects its content.",
+      "type": ["object", "string"],
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "description": "Path to a markdown source file, relative to the configured root.",
+          "$ref": "#/$defs/text"
+        },
+        "sections": {
+          "description": "Heading titles to extract. When omitted, the full file content is included.",
+          "$ref": "#/$defs/text-list"
+        },
+        "exclude_sections": {
+          "description": "Heading titles to remove. Removed sections include nested subsections.",
+          "$ref": "#/$defs/text-list"
+        },
+        "heading_offset": {
+          "description": "Number of levels to add to all headings in this source. Defaults to 0.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "strip_frontmatter": {
+          "description": "Strip top-level YAML frontmatter before assembly. Defaults to true.",
+          "type": "boolean"
+        }
+      }
+    },
+    "declaration-entry": {
+      "description": "Declaration source entry, which admits only the key 'declaration'.",
+      "type": "object",
+      "required": ["declaration"],
+      "properties": {
+        "declaration": {
+          "description": "Declaration source, resolved and rendered once per command.",
+          "$ref": "#/$defs/declaration-source"
+        }
+      },
+      "additionalProperties": false
+    },
+    "declaration-source": {
+      "type": "object",
+      "required": [
+        "module",
+        "acquisition_manifest",
+        "acquisition_lock",
+        "composition_manifest",
+        "context"
+      ],
+      "properties": {
+        "module": {
+          "description": "Stable module name used by the rule index and plan report.",
+          "$ref": "#/$defs/nonblank-text"
+        },
+        "acquisition_manifest": {
+          "description": "Acquisition manifest for the locked corpus.",
+          "$ref": "#/$defs/root-relative-path"
+        },
+        "acquisition_lock": {
+          "description": "Lock matched to the acquisition manifest.",
+          "$ref": "#/$defs/root-relative-path"
+        },
+        "composition_manifest": {
+          "description": "Composition manifest resolved for this source.",
+          "$ref": "#/$defs/nonblank-text"
+        },
+        "context": {
+          "description": "Complete typed applicability context supplied to semantic resolution.",
+          "type": "object",
+          "propertyNames": {"type": "string", "minLength": 1}
+        }
+      },
+      "additionalProperties": false
+    },
+    "task-module": {
+      "type": "object",
+      "required": ["id", "title", "path", "trigger"],
+      "properties": {
+        "id": {
+          "description": "Unique slug identifying the rule set. Used by 'eutaxis skills' commands.",
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "description": "Human-readable title used in the pointer section when emitted.",
+          "$ref": "#/$defs/text"
+        },
+        "path": {
+          "description": "Module path relative to the configured root. Also supplies the Markdown source by default.",
+          "$ref": "#/$defs/text"
+        },
+        "trigger": {
+          "description": "Plain-language activation hint, surfaced in the pointer section when emitted.",
+          "$ref": "#/$defs/text"
+        },
+        "description": {
+          "description": "One-line summary. When omitted, the loader reads it from the source file's YAML frontmatter.",
+          "type": ["string", "null"]
+        },
+        "rule_index_source": {
+          "description": "Source used for this module's standalone rule-index row. Defaults to path. The module of a declaration source equals the id of the task module.",
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/source"}
+          ]
+        },
+        "skill_source": {
+          "description": "Authenticated rule-set source for the installed Skill and its loading units. Defaults to path. The module of the declaration source equals the id of the task module.",
+          "$ref": "#/$defs/declaration-entry"
+        }
+      }
+    },
+    "skill-loading-unit": {
+      "type": "object",
+      "required": ["name", "max_bytes"],
+      "properties": {
+        "name": {
+          "description": "Name of the loading unit, a lowercase slug.",
+          "$ref": "#/$defs/slug"
+        },
+        "max_bytes": {
+          "description": "Maximum size of the files that the loading unit selects.",
+          "$ref": "#/$defs/byte-limit"
+        },
+        "members": {
+          "description": "Skills whose entrypoints and rule files the loading unit selects. No two members name the same module.",
+          "type": "array",
+          "items": {"$ref": "#/$defs/skill-loading-member"}
+        },
+        "includes": {
+          "description": "Names of the other declared loading units that this unit composes.",
+          "$ref": "#/$defs/text-list",
+          "uniqueItems": true
+        },
+        "publish_to": {
+          "description": "Task module whose Skill owns the generated route manifest. The unit must include the entrypoint of that owner.",
+          "type": ["string", "null"]
+        }
+      },
+      "anyOf": [
+        {
+          "required": ["members"],
+          "properties": {"members": {"minItems": 1}}
+        },
+        {
+          "required": ["includes"],
+          "properties": {"includes": {"type": ["array", "string"], "minItems": 1}}
+        }
+      ]
+    },
+    "skill-loading-member": {
+      "type": "object",
+      "required": ["module"],
+      "properties": {
+        "module": {
+          "description": "Task module selected by its id.",
+          "$ref": "#/$defs/text"
+        },
+        "rules": {
+          "description": "Files selected in rules/ for that Skill.",
+          "$ref": "#/$defs/text-list",
+          "uniqueItems": true
+        },
+        "include_entrypoint": {
+          "description": "Set to false only when a dependency selects a rule file directly. Defaults to true.",
+          "type": "boolean"
+        }
+      }
+    },
+    "instruction-chain": {
+      "type": "object",
+      "required": ["name", "agent", "sources", "max_bytes"],
+      "properties": {
+        "name": {
+          "description": "Name of the instruction chain.",
+          "$ref": "#/$defs/text"
+        },
+        "agent": {
+          "description": "Name of an entry in agents.",
+          "$ref": "#/$defs/text"
+        },
+        "sources": {
+          "description": "Project instruction files appended to the generated target. Relative source paths resolve against the root.",
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/text"}
+        },
+        "max_bytes": {
+          "description": "Maximum total size of the chain: the generated target, every project source, and the two newline bytes inserted before each project source.",
+          "$ref": "#/$defs/byte-limit"
+        }
+      }
+    },
+    "reference-doc": {
+      "type": "object",
+      "required": ["id", "title", "local_path", "github_url", "trigger"],
+      "properties": {
+        "id": {
+          "description": "Unique identifier of the reference document.",
+          "$ref": "#/$defs/text"
+        },
+        "title": {
+          "description": "Human-readable title of the reference document.",
+          "$ref": "#/$defs/text"
+        },
+        "local_path": {
+          "description": "Local path of the reference document.",
+          "$ref": "#/$defs/text"
+        },
+        "github_url": {
+          "description": "GitHub address of the reference document, the fallback of the local path.",
+          "$ref": "#/$defs/text"
+        },
+        "trigger": {
+          "description": "Plain-language activation hint of the reference document.",
+          "$ref": "#/$defs/text"
+        },
+        "description": {
+          "description": "One-line summary of the reference document.",
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "agent": {
+      "type": "object",
+      "required": ["name", "target"],
+      "properties": {
+        "name": {
+          "description": "Identifier for the agent (used in log output).",
+          "$ref": "#/$defs/text"
+        },
+        "enabled": {
+          "description": "Set to false to skip generation for this agent. Defaults to true.",
+          "type": "boolean"
+        },
+        "target": {
+          "description": "Output file configuration.",
+          "$ref": "#/$defs/target"
+        },
+        "sources": {
+          "description": "Agent-specific source files appended after common sources.",
+          "$ref": "#/$defs/source-list"
+        },
+        "max_bytes": {
+          "description": "Maximum encoded size of this generated target; it does not include project instruction files. Defaults to the top-level max_bytes, or to no limit.",
+          "$ref": "#/$defs/optional-byte-limit"
+        }
+      }
+    },
+    "target": {
+      "description": "Output file: its path alone, or a mapping that also declares the surrounding text.",
+      "type": ["object", "string"],
+      "required": ["path"],
+      "properties": {
+        "path": {
+          "description": "Output file path, relative to the configured root unless absolute. Parent directories are created automatically.",
+          "$ref": "#/$defs/text"
+        },
+        "header": {
+          "description": "Text prepended before all source content.",
+          "$ref": "#/$defs/text"
+        },
+        "footer": {
+          "description": "Text appended after all source content.",
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

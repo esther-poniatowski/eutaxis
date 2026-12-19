@@ -7,6 +7,7 @@ paths:
   registry: specs/schema-registry.yml
 
 exports:
+  - eutaxis:configuration@2
   - eutaxis:context-facets@1
   - eutaxis:declaration@1
   - eutaxis:query-packet@1
