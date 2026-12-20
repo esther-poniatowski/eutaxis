@@ -229,5 +229,4 @@ docs: docs-md
 ---
 
 > [!LINKS] Related
-> [Architecture](architecture.md)
-> [Audits](audits.md)
+> [Architecture](architecture.md) [Audits](audits.md)

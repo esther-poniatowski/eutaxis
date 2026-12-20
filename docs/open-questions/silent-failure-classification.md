@@ -15,10 +15,7 @@ index: "[Open architectural questions](_index.md)"
 
 [silent-failure-rules-as-always-on](../adr/silent-failure-rules-as-always-on.md) introduces the **silent-failure test** as the discriminator between always-on-body placement and on-demand-skill placement:
 
-> If the rule is absent at the moment the model acts, does the
-> resulting failure become visible at review time, or does it pass
-> review and surface later as state corruption, security drift, or
-> workflow violation?
+> If the rule is absent at the moment the model acts, does the resulting failure become visible at review time, or does it pass review and surface later as state corruption, security drift, or workflow violation?
 
 The test is sound as a verbal criterion but is not yet operationalised. Three concrete sub-questions:
 

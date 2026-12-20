@@ -10,9 +10,7 @@ index: "[Design Documentation — Methods](_index.md)"
 ## Goal
 
 > [!CHECK] Global objective
-> Design a **system for governing AI-assisted production of structured content** in a modular vault.
-> A vault under eutaxis is a **modular generative system** that advances a project-declared primary objective through a sequence of atomic contracted units.
-> The decisive object is the **generative contract of each unit inside the vault-level structure**, rather than the polished output itself.
+> Design a **system for governing AI-assisted production of structured content** in a modular vault. A vault under eutaxis is a **modular generative system** that advances a project-declared primary objective through a sequence of atomic contracted units. The decisive object is the **generative contract of each unit inside the vault-level structure**, rather than the polished output itself.
 
 **Criteria**: The system must:
 

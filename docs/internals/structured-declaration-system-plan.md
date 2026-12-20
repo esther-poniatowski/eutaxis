@@ -53,115 +53,17 @@ The resolver contract now distinguishes selectable containers from records admit
 
 The resolution corpus exercises the public resolver and the composer boundary. Its scenarios cover the completed resolution work listed below.
 
-The attention planner now enumerates enforcement from the registry retained by
-that certified result. The live catalog consumes the same canonical enumerator
-independently. The planner expands operation preconditions per procedure action
-and retains one canonical sequence of every effective completion requirement,
-including evaluator-less predicates. Separate deliberative, assisted, and
-mechanical packets project from that sequence. Runnable entries retain validated
-immutable inputs and their exact runner authorities. Mechanical planning also
-requires current known-failure assurance. The resolution trace remains separate
-from completion evidence.
+The attention planner now enumerates enforcement from the registry retained by that certified result. The live catalog consumes the same canonical enumerator independently. The planner expands operation preconditions per procedure action and retains one canonical sequence of every effective completion requirement, including evaluator-less predicates. Separate deliberative, assisted, and mechanical packets project from that sequence. Runnable entries retain validated immutable inputs and their exact runner authorities. Mechanical planning also requires current known-failure assurance. The resolution trace remains separate from completion evidence.
 
-When evaluator-less preconditions are present, the procedure observer evaluates
-all of them against one coherent provider snapshot. The resulting aggregate does
-not authorize the executor to enter the procedure. Evaluator-backed procedure
-preconditions are now correlated with the exact run through detached canonical
-parameters, predicates, invocation inputs, and schemas. This correlation runs no
-evaluator and grants no clearance. The pre-action evidence session now validates
-or executes the three enforcement classes in one transaction. That transaction
-consumes the evaluator-less observation aggregate, pairs each
-assisted execution with a validated residual judgment, retains all evidence for
-completion, and derives clearance from the combined precondition results without
-executing the same evaluator again. It is a single-use session that enters a
-non-reentrant `running` state before any evaluator or callback, executes
-detectors before requesting residual judgments, and becomes terminal after
-execution starts, including when a later authority check fails. Detector and
-checker runner or result failures map to blocked evidence only after authority
-is revalidated and do not prevent later canonical preconditions from running.
-The completed aggregate retains one typed record per canonical procedure
-precondition, with the trace, frozen human evidence, issued detector execution
-and residual judgment, validated checker result, or blocking diagnostic owned
-by its enforcement class. Separate exact key sets govern manual submissions and
-residual providers. One atomic run-scoped claim prevents a second evaluation
-plan from claiming the same live run; the weak claim does not retain an
-otherwise unreachable run graph. A separate per-session execution claim rejects
-concurrent and reentrant calls. One publication snapshot couples terminal state
-with issued evidence. The correlation plan retains every detached evaluator
-input produced during planning.
-The `ProcedureExecutionSession` now owns evaluator-less, manual, assisted, and
-mechanical later lifecycle evidence. Its action boundaries combine invariants
-with the selected operation preconditions before invocation; its terminal
-boundaries combine invariants with only the reached postcondition. Manual
-providers receive one privately issued request per realized occurrence.
-Assisted providers supply the retained detector input, then judge the residual
-question against the exact issued detector execution. Mechanical providers
-supply the retained checker input, while a detached checker registry supplies
-the only admitted result. Complete, all-satisfied boundary evidence authorizes
-an action or terminal acceptance. Detector and checker runner or result failures
-produce blocked records only after their authority checks; invalid or replayed
-evidence aborts evidence collection.
+When evaluator-less preconditions are present, the procedure observer evaluates all of them against one coherent provider snapshot. The resulting aggregate does not authorize the executor to enter the procedure. Evaluator-backed procedure preconditions are now correlated with the exact run through detached canonical parameters, predicates, invocation inputs, and schemas. This correlation runs no evaluator and grants no clearance. The pre-action evidence session now validates or executes the three enforcement classes in one transaction. That transaction consumes the evaluator-less observation aggregate, pairs each assisted execution with a validated residual judgment, retains all evidence for completion, and derives clearance from the combined precondition results without executing the same evaluator again. It is a single-use session that enters a non-reentrant `running` state before any evaluator or callback, executes detectors before requesting residual judgments, and becomes terminal after execution starts, including when a later authority check fails. Detector and checker runner or result failures map to blocked evidence only after authority is revalidated and do not prevent later canonical preconditions from running. The completed aggregate retains one typed record per canonical procedure precondition, with the trace, frozen human evidence, issued detector execution and residual judgment, validated checker result, or blocking diagnostic owned by its enforcement class. Separate exact key sets govern manual submissions and residual providers. One atomic run-scoped claim prevents a second evaluation plan from claiming the same live run; the weak claim does not retain an otherwise unreachable run graph. A separate per-session execution claim rejects concurrent and reentrant calls. One publication snapshot couples terminal state with issued evidence. The correlation plan retains every detached evaluator input produced during planning. The `ProcedureExecutionSession` now owns evaluator-less, manual, assisted, and mechanical later lifecycle evidence. Its action boundaries combine invariants with the selected operation preconditions before invocation; its terminal boundaries combine invariants with only the reached postcondition. Manual providers receive one privately issued request per realized occurrence. Assisted providers supply the retained detector input, then judge the residual question against the exact issued detector execution. Mechanical providers supply the retained checker input, while a detached checker registry supplies the only admitted result. Complete, all-satisfied boundary evidence authorizes an action or terminal acceptance. Detector and checker runner or result failures produce blocked records only after their authority checks; invalid or replayed evidence aborts evidence collection.
 
-The exact-once weak run claim, detached factory-time authority, and privately
-issued transcript preserve the authorized operation path across hostile
-callbacks and interruptions. Execution-time provider authority retains exact
-source keys, binding carriers, and callable identities without treating mutable
-callable state as contract state. Each terminal transcript separates graph
-disposition from adjudication, retains partial failure evidence, and distinguishes
-path-inapplicable obligations from abort-unchecked obligations. Mechanical
-assurance uses an external issuance record that cannot be rewritten through the
-assurance carrier. Each realized mechanical occurrence revalidates structural
-authority and fixture digests around its input provider and checker call, without
-rerunning known-failure fixtures or retained entry evidence. An unreachable
-mechanical postcondition performs no freshness read.
-Resolution, requirement, and attention-plan authorities now retain external
-identity-indexed weak issuance snapshots. The snapshots cover the complete
-resolved unit and trace, canonical requirement projections, packet invocations,
-runner registries, fixture carriers, and known-failure assurance. Embedded-state
-rewriting and equal-value carrier replacement cannot self-attest a mutation.
-Stateful runner internals and current fixture-file bytes remain outside this
-structural authority; their respective execution boundaries own those checks.
-Procedure preflight now retains one canonical detached lifecycle-evaluation
-union for every evaluator-backed invariant, postcondition, and expanded
-operation precondition. Each variant binds its exact live source identities to
-detached evaluator, invocation, and schema carriers. The run also retains the
-detector- and checker-registry origins, including runner identities and frozen
-contracts; the execution factory uses those authorities to detach the executable
-registries.
+The exact-once weak run claim, detached factory-time authority, and privately issued transcript preserve the authorized operation path across hostile callbacks and interruptions. Execution-time provider authority retains exact source keys, binding carriers, and callable identities without treating mutable callable state as contract state. Each terminal transcript separates graph disposition from adjudication, retains partial failure evidence, and distinguishes path-inapplicable obligations from abort-unchecked obligations. Mechanical assurance uses an external issuance record that cannot be rewritten through the assurance carrier. Each realized mechanical occurrence revalidates structural authority and fixture digests around its input provider and checker call, without rerunning known-failure fixtures or retained entry evidence. An unreachable mechanical postcondition performs no freshness read. Resolution, requirement, and attention-plan authorities now retain external identity-indexed weak issuance snapshots. The snapshots cover the complete resolved unit and trace, canonical requirement projections, packet invocations, runner registries, fixture carriers, and known-failure assurance. Embedded-state rewriting and equal-value carrier replacement cannot self-attest a mutation. Stateful runner internals and current fixture-file bytes remain outside this structural authority; their respective execution boundaries own those checks. Procedure preflight now retains one canonical detached lifecycle-evaluation union for every evaluator-backed invariant, postcondition, and expanded operation precondition. Each variant binds its exact live source identities to detached evaluator, invocation, and schema carriers. The run also retains the detector- and checker-registry origins, including runner identities and frozen contracts; the execution factory uses those authorities to detach the executable registries.
 
-The rule-evidence session now evaluates only effective rule criteria, in the
-canonical completion-requirement order. It accepts exact manual submissions and
-residual providers once, executes detector and checker entries through their
-retained authorities, and issues one typed record per criterion. External
-identity-bound state protects the session requirements, captured inputs,
-lifecycle transitions, requests, executions, and final aggregate. A blocked
-runner or result remains evidence and does not stop later criteria; every
-authority defect or other post-start failure is terminal. The checker and
-detector boundaries reject malformed or equality-spoofing result correlation
-fields before they create canonical evidence. Completion reconciliation can now
-consume authenticated rule evidence without invoking an evaluator.
+The rule-evidence session now evaluates only effective rule criteria, in the canonical completion-requirement order. It accepts exact manual submissions and residual providers once, executes detector and checker entries through their retained authorities, and issues one typed record per criterion. External identity-bound state protects the session requirements, captured inputs, lifecycle transitions, requests, executions, and final aggregate. A blocked runner or result remains evidence and does not stop later criteria; every authority defect or other post-start failure is terminal. The checker and detector boundaries reject malformed or equality-spoofing result correlation fields before they create canonical evidence. Completion reconciliation can now consume authenticated rule evidence without invoking an evaluator.
 
-The completion ledger now reconciles the canonical requirement sequence with
-optional authenticated rule evidence and one sparse, once-snapshotted procedure
-outcome mapping. Terminal transcripts contribute retained historical entry and
-lifecycle evidence; complete uncleared pre-action aggregates contribute their
-entry evidence and leave later requirements unchecked. The ledger derives every
-record without evaluator callbacks, preserves every repeated occurrence, and
-requires successful graph and adjudication outcomes for every effective
-procedure. External issuance snapshots reject mapping re-entry, live-origin
-substitution, callback-time state forgery, and later ledger mutation.
+The completion ledger now reconciles the canonical requirement sequence with optional authenticated rule evidence and one sparse, once-snapshotted procedure outcome mapping. Terminal transcripts contribute retained historical entry and lifecycle evidence; complete uncleared pre-action aggregates contribute their entry evidence and leave later requirements unchecked. The ledger derives every record without evaluator callbacks, preserves every repeated occurrence, and requires successful graph and adjudication outcomes for every effective procedure. External issuance snapshots reject mapping re-entry, live-origin substitution, callback-time state forgery, and later ledger mutation.
 
-The migration-baseline boundary now loads a closed version 1 YAML source,
-retains its exact path and byte digest, and issues an explicit ordered selection
-from an authenticated registry. A selected baseline can account only for one
-exact violated or unchecked rule-criterion record under the resolved manifest
-owner, before its canonical UTC expiry. Its digest binds the complete rule
-obligation and canonical manual, assisted, mechanical, or absent evidence.
-Blocked rule findings, procedure predicates, operation preconditions, and
-unsuccessful procedure outcomes remain unwaivable. Resolver, selection,
-reconciliation, clock, and ledger authority checks reject callback mutation,
-equality-spoofed scalars, path substitution, ambiguous matches, and later
-carrier mutation.
+The migration-baseline boundary now loads a closed version 1 YAML source, retains its exact path and byte digest, and issues an explicit ordered selection from an authenticated registry. A selected baseline can account only for one exact violated or unchecked rule-criterion record under the resolved manifest owner, before its canonical UTC expiry. Its digest binds the complete rule obligation and canonical manual, assisted, mechanical, or absent evidence. Blocked rule findings, procedure predicates, operation preconditions, and unsuccessful procedure outcomes remain unwaivable. Resolver, selection, reconciliation, clock, and ledger authority checks reject callback mutation, equality-spoofed scalars, path substitution, ambiguous matches, and later carrier mutation.
 
 ## Decision log and open prerequisites
 
@@ -381,31 +283,11 @@ The shared revision and serialization slice, both private source observers, cand
 - [x] Pilot one coherent Oikos rule set and one procedure through the complete external-source path.
 - [x] Convert the first additional sources and verify both host outputs after the pilot.
 
-Each implementation item closes only after an independent adversarial review,
-repair of every high- and medium-severity finding, targeted verification, and a
-commit of the completed slice on the current branch.
+Each implementation item closes only after an independent adversarial review, repair of every high- and medium-severity finding, targeted verification, and a commit of the completed slice on the current branch.
 
-The first item packages the two closed schemas, exposes only byte-owning lock
-parsing, retains immutable manifest and lock values, and recomputes every
-content and acquisition revision. Seven independent adversarial passes examined
-the slice. The seventh pass approved it after every high- and medium-severity
-finding from the preceding passes had been repaired. Its targeted evidence is
-the acquisition, canonical-JSON and migration-baseline test set, static typing
-of the new source modules, and a built-wheel inspection of both schema
-resources.
+The first item packages the two closed schemas, exposes only byte-owning lock parsing, retains immutable manifest and lock values, and recomputes every content and acquisition revision. Seven independent adversarial passes examined the slice. The seventh pass approved it after every high- and medium-severity finding from the preceding passes had been repaired. Its targeted evidence is the acquisition, canonical-JSON and migration-baseline test set, static typing of the new source modules, and a built-wheel inspection of both schema resources.
 
-The descriptor-carrier sub-slice retains trusted roots and their parents by
-open descriptor, rejects link traversal and non-normalized paths, and issues
-public carrier values from immutable primitive snapshots. Verification reopens
-the same logical path through the retained parent and compares the root
-identity, exact bytes, and file metadata before it issues matching evidence.
-Thirteen independent adversarial passes examined descriptor ownership, failed
-issuance, exceptional cleanup, concurrent close and descriptor reuse, carrier
-forgery and mutation, and provenance stability. The thirteenth pass approved
-the slice after every preceding finding had been repaired. Its targeted
-evidence is the byte-carrier, authority-store, acquisition-contract, and
-canonical-JSON test set together with static typing of the acquisition source
-modules.
+The descriptor-carrier sub-slice retains trusted roots and their parents by open descriptor, rejects link traversal and non-normalized paths, and issues public carrier values from immutable primitive snapshots. Verification reopens the same logical path through the retained parent and compares the root identity, exact bytes, and file metadata before it issues matching evidence. Thirteen independent adversarial passes examined descriptor ownership, failed issuance, exceptional cleanup, concurrent close and descriptor reuse, carrier forgery and mutation, and provenance stability. The thirteenth pass approved the slice after every preceding finding had been repaired. Its targeted evidence is the byte-carrier, authority-store, acquisition-contract, and canonical-JSON test set together with static typing of the acquisition source modules.
 
 The packaged source follows these steps:
 
@@ -418,55 +300,19 @@ The packaged source follows these steps:
 7. The source reopens every logical path. The source compares the directory device and inode values, file metadata, and bytes.
 8. The source issues immutable JSON values and exact verified evidence without accepting a caller-supplied root or registry.
 
-The [acquisition trust boundary](../adr/external-declaration-identity-and-acquisition.md)
-treats the loaded implementation and interpreter as trusted. Therefore, the
-source does not claim to resist code that changes private Python state. On an
-unsupported platform, the package API remains importable. The public source
-callable fails before it opens a resource.
+The [acquisition trust boundary](../adr/external-declaration-identity-and-acquisition.md) treats the loaded implementation and interpreter as trusted. Therefore, the source does not claim to resist code that changes private Python state. On an unsupported platform, the package API remains importable. The public source callable fails before it opens a resource.
 
-Eleven independent adversarial passes examined the packaged source. The passes
-reported high- and medium-severity defects. Repairs resolved every reported
-defect. Then, the eleventh pass approved the slice. All 235 targeted tests passed.
-MyPy accepted four production modules. Black accepted six changed Python files.
-Hermeneia accepted the decision record and plan. The fresh wheel contained every
-packaged acquisition resource.
+Eleven independent adversarial passes examined the packaged source. The passes reported high- and medium-severity defects. Repairs resolved every reported defect. Then, the eleventh pass approved the slice. All 235 targeted tests passed. MyPy accepted four production modules. Black accepted six changed Python files. Hermeneia accepted the decision record and plan. The fresh wheel contained every packaged acquisition resource.
 
-The issued packaged source retains the facet lock. The packaged composite
-computes `content_revision` from that lock. The resolver, observation provider,
-and attention pipeline retain that exact composite. Success and failure traces
-record its fixed identifier and `content_revision`. A legacy single registry
-can still check source files but cannot enter the resolver.
+The issued packaged source retains the facet lock. The packaged composite computes `content_revision` from that lock. The resolver, observation provider, and attention pipeline retain that exact composite. Success and failure traces record its fixed identifier and `content_revision`. A legacy single registry can still check source files but cannot enter the resolver.
 
-The public `acquire_packaged_composite_facet_registry` callable accepts the
-packaged lock and returns the issued composite. Callers pass that value to the
-existing declaration-registry loader. Therefore, the public resolver retains a
-successful packaged route while the combined external result remains pending.
+The public `acquire_packaged_composite_facet_registry` callable accepts the packaged lock and returns the issued composite. Callers pass that value to the existing declaration-registry loader. Therefore, the public resolver retains a successful packaged route while the combined external result remains pending.
 
-Three independent adversarial gates examined this sub-slice. The first two
-gates showed why external facets require the complete source boundary. Those
-gates also found unbound registry state and hostile context paths. The third
-gate found hostile primitive subclasses and the missing public route. Repairs
-closed every reported high- and medium-severity defect. Then, the third gate
-and its focused re-gate approved the repaired slice. All 350 targeted tests passed.
-MyPy accepted eight production modules. Black accepted fifteen changed Python
-files. Hermeneia accepted the three changed decision and planning records.
+Three independent adversarial gates examined this sub-slice. The first two gates showed why external facets require the complete source boundary. Those gates also found unbound registry state and hostile context paths. The third gate found hostile primitive subclasses and the missing public route. Repairs closed every reported high- and medium-severity defect. Then, the third gate and its focused re-gate approved the repaired slice. All 350 targeted tests passed. MyPy accepted eight production modules. Black accepted fifteen changed Python files. Hermeneia accepted the three changed decision and planning records.
 
-The packaged composite rejects facet carriers from external sources. A free
-verified carrier proves stable bytes. However, that carrier does not prove the
-external source root or transport. Therefore, the workspace and vendored source
-boundary must issue the complete ordered additive set. The resulting boundary
-will enforce global namespace uniqueness. The boundary will also bind every
-facet carrier to the retained source root before extending the composite.
+The packaged composite rejects facet carriers from external sources. A free verified carrier proves stable bytes. However, that carrier does not prove the external source root or transport. Therefore, the workspace and vendored source boundary must issue the complete ordered additive set. The resulting boundary will enforce global namespace uniqueness. The boundary will also bind every facet carrier to the retained source root before extending the composite.
 
-Three separately gated steps establish this boundary. First, a byte-owned
-loader parses retained YAML, and private packaged methods expose the required
-read order. This order reads every facet before any rule or procedure YAML.
-Second, an issued provenance record must supply every external constituent to
-the composite issuer. The caller cannot supply constituent values. Third, a
-private external acquisition stage must retain one contract and all correlated
-carriers. The stage is not an `AcquisitionResult`, and semantic consumers
-cannot accept it. Namespace and reference checks remain open. Finally, the combined registry must exist
-before the package can issue the public result.
+Three separately gated steps establish this boundary. First, a byte-owned loader parses retained YAML, and private packaged methods expose the required read order. This order reads every facet before any rule or procedure YAML. Second, an issued provenance record must supply every external constituent to the composite issuer. The caller cannot supply constituent values. Third, a private external acquisition stage must retain one contract and all correlated carriers. The stage is not an `AcquisitionResult`, and semantic consumers cannot accept it. Namespace and reference checks remain open. Finally, the combined registry must exist before the package can issue the public result.
 
 The first step is complete:
 
@@ -475,8 +321,7 @@ The first step is complete:
 - private packaged methods read facets before rule and procedure files
 - those methods verify every carrier after the final read
 
-An independent adversarial pass found no high- or medium-severity defect.
-The following checks exercised the changed behavior:
+An independent adversarial pass found no high- or medium-severity defect. The following checks exercised the changed behavior:
 
 - 274 targeted tests passed
 - MyPy accepted five source files
@@ -492,9 +337,7 @@ The second step is complete:
 - the same check recomputes the composite state
 - interrupted issuers retire their provisional records
 
-A second independent adversarial pass found no high- or medium-severity defect.
-The focused test set contains 181 passing tests. MyPy and Black accepted the
-changed Python files. The changed-file check also passed.
+A second independent adversarial pass found no high- or medium-severity defect. The focused test set contains 181 passing tests. MyPy and Black accepted the changed Python files. The changed-file check also passed.
 
 The third step is complete:
 
@@ -518,18 +361,14 @@ Two repairs close the defects:
 - the composite publisher retires `_FacetCompositeProvenance` after every failure
 - the lower-level `_external_evidence` module supplies both consumers without importing either higher layer
 
-The repaired implementation passed the focused re-gate without a high- or
-medium-severity defect. The final checks report:
+The repaired implementation passed the focused re-gate without a high- or medium-severity defect. The final checks report:
 
 - 469 targeted downstream tests pass
 - MyPy accepts five production modules
 - Black accepts eight changed Python files
 - `git diff --check` passes
 
-The private Git transport code now proves one source against the complete
-acquisition contract. The code derives every declaration path and owned facet
-path from that contract. Each returned proof retains the selected contract
-objects.
+The private Git transport code now proves one source against the complete acquisition contract. The code derives every declaration path and owned facet path from that contract. Each returned proof retains the selected contract objects.
 
 The proof follows this order:
 
@@ -570,8 +409,7 @@ The final checks report:
 - Hermeneia accepts both changed documentation files
 - `git diff --check` passes
 
-Each repaired class has a planted failure. The Git transport layer remains
-private and non-consumable.
+Each repaired class has a planted failure. The Git transport layer remains private and non-consumable.
 
 The generalized external stage now:
 
@@ -582,8 +420,7 @@ The generalized external stage now:
 5. preserves source order and extension order across mixed and multiple-Git contracts;
 6. closes each unfinished `_GitSubmoduleSession` whenever the parser, binder, verifier or publisher fails.
 
-An independent adversarial pass found no high- or medium-severity defect. The
-focused tests show that the stage:
+An independent adversarial pass found no high- or medium-severity defect. The focused tests show that the stage:
 
 - accepts Git-only and mixed contracts
 - retains independent proofs for two Git sources
@@ -593,8 +430,7 @@ focused tests show that the stage:
 - rejects forged stages
 - removes every issued record when the stage publisher raises `KeyboardInterrupt`
 
-The external stage now authorizes the complete parsed corpus before the stage
-binds Git carriers or becomes final. The authorization pass:
+The external stage now authorizes the complete parsed corpus before the stage binds Git carriers or becomes final. The authorization pass:
 
 - requires every top-level and embedded identifier to use its source namespace
 - requires every declaration owner to equal that namespace
@@ -602,15 +438,7 @@ binds Git carriers or becomes final. The authorization pass:
 - accepts syntactically valid unknown targets for the combined registry to resolve
 - leaves local identifiers under their existing intrinsic grammars
 
-The first adversarial pass found one medium-severity defect in the phase order.
-The initial implementation authorized each file as soon as the parser returned
-that file. The per-file order could hide an intrinsic error in a file parsed
-afterward. The repaired implementation first parses the whole corpus. Only a
-successful final parser call starts the authorization pass. The precedence
-test places a namespace error in the first parsed file. The same test places an
-intrinsic error in the last file. The intrinsic error exits the parser before
-the validator runs. The focused re-gate found no high- or medium-severity
-defect.
+The first adversarial pass found one medium-severity defect in the phase order. The initial implementation authorized each file as soon as the parser returned that file. The per-file order could hide an intrinsic error in a file parsed afterward. The repaired implementation first parses the whole corpus. Only a successful final parser call starts the authorization pass. The precedence test places a namespace error in the first parsed file. The same test places an intrinsic error in the last file. The intrinsic error exits the parser before the validator runs. The focused re-gate found no high- or medium-severity defect.
 
 The authorization checks report:
 
@@ -643,18 +471,9 @@ The private combined-registry boundary now:
 - validates policies and composition manifests
 - reauthenticates the stage after both successful and failed builds
 
-The first adversarial pass found two medium-severity defects. The initial
-refactor parsed all legacy paths before it indexed any source. Therefore, a
-malformed final source hid a duplicate in the preceding source. The repaired
-loader for explicit paths authenticates its facet registry first. Each
-canonical path enters the registry in lexical order. In contrast, the external
-route alone accepts preloaded sources in acquisition order.
+The first adversarial pass found two medium-severity defects. The initial refactor parsed all legacy paths before it indexed any source. Therefore, a malformed final source hid a duplicate in the preceding source. The repaired loader for explicit paths authenticates its facet registry first. Each canonical path enters the registry in lexical order. In contrast, the external route alone accepts preloaded sources in acquisition order.
 
-The second defect left the failure branch of the final stage check without a
-planted failure. The test for the failure branch changes retained declaration
-state and raises a registry error during the same build. The stage check reports
-the authority error and preserves the registry error as its cause. The focused
-re-gate found no high- or medium-severity defect.
+The second defect left the failure branch of the final stage check without a planted failure. The test for the failure branch changes retained declaration state and raises a registry error during the same build. The stage check reports the authority error and preserves the registry error as its cause. The focused re-gate found no high- or medium-severity defect.
 
 The combined-registry checks report:
 
@@ -665,26 +484,13 @@ The combined-registry checks report:
 - Hermeneia accepts both changed documentation files
 - `git diff --check` passes
 
-The combined registry remains private. The public acquisition result retains
-that registry together with every source and transport record. Only the issued
-result can carry the combined registry into a semantic consumer. Each source
-coordinate records three values: the source namespace, canonical relative path
-and locked digest. These values remain identical across workspace, vendored and
-Git transports. Every property access checks the retained authority graph again.
-If that check fails, the wrapper retires the complete owned tree:
+The combined registry remains private. The public acquisition result retains that registry together with every source and transport record. Only the issued result can carry the combined registry into a semantic consumer. Each source coordinate records three values: the source namespace, canonical relative path and locked digest. These values remain identical across workspace, vendored and Git transports. Every property access checks the retained authority graph again. If that check fails, the wrapper retires the complete owned tree:
 
 - the public result and private registry
 - the stage and composite registry
 - the source-origin records and final evidence records
 
-The first adversarial pass found one missing proof. The initial implementation
-could accept a snapshotted ordinary registry. The initial implementation did
-not authenticate that registry against the retained stage. The repair introduced
-a private, code-issued stage–registry capability. The second pass required tests
-that each transport retained its verified origin records and tests for failed property
-access. The second pass also required tests that modify or substitute
-coordinates, source maps and retained registries. After those repairs, the
-independent re-gate found no high- or medium-severity defect.
+The first adversarial pass found one missing proof. The initial implementation could accept a snapshotted ordinary registry. The initial implementation did not authenticate that registry against the retained stage. The repair introduced a private, code-issued stage–registry capability. The second pass required tests that each transport retained its verified origin records and tests for failed property access. The second pass also required tests that modify or substitute coordinates, source maps and retained registries. After those repairs, the independent re-gate found no high- or medium-severity defect.
 
 The public-result checks report:
 
@@ -695,26 +501,9 @@ The public-result checks report:
 - Sphinx builds the generated API pages cleanly
 - `git diff --check` passes
 
-The public catalog builder now accepts only an issued external acquisition
-result. The builder writes `index-revision: 2` with the authenticated facet digest
-and portable `(namespace, path)` source coordinates. A private store binds each
-exact catalog object to its result, its source map and its emitted fields. Every
-public query and serializer checks this binding before reading any row and again
-after it finishes. The persisted loader reads the index number and selects one
-of two packaged schemas. The loader still reads index 1 but cannot use it to
-authorize externally acquired rules.
+The public catalog builder now accepts only an issued external acquisition result. The builder writes `index-revision: 2` with the authenticated facet digest and portable `(namespace, path)` source coordinates. A private store binds each exact catalog object to its result, its source map and its emitted fields. Every public query and serializer checks this binding before reading any row and again after it finishes. The persisted loader reads the index number and selects one of two packaged schemas. The loader still reads index 1 but cannot use it to authorize externally acquired rules.
 
-The first catalog adversarial pass found three high-severity defects in how a
-catalog proved its origin. Two medium validation gaps accompanied them. The
-repair moved private state into the store. Every consumer now checks the catalog
-before reading and after finishing. The serializer records its inputs before it
-builds the payload. Its final check rejects any changed input.
-Exact runtime validators check scalar and path
-grammars. A planted case moves an embedded rule across namespaces at the same
-path. The second pass found two medium lifecycle gaps. Failed catalog checks did
-not discard their private entries. Two publication branches lacked interruption
-tests. After those repairs, the final re-gate found no high- or medium-severity
-defect.
+The first catalog adversarial pass found three high-severity defects in how a catalog proved its origin. Two medium validation gaps accompanied them. The repair moved private state into the store. Every consumer now checks the catalog before reading and after finishing. The serializer records its inputs before it builds the payload. Its final check rejects any changed input. Exact runtime validators check scalar and path grammars. A planted case moves an embedded rule across namespaces at the same path. The second pass found two medium lifecycle gaps. Failed catalog checks did not discard their private entries. Two publication branches lacked interruption tests. After those repairs, the final re-gate found no high- or medium-severity defect.
 
 The revision-2 catalog checks report:
 
@@ -725,16 +514,7 @@ The revision-2 catalog checks report:
 - the revision-1 and revision-2 golden indexes both pass
 - `git diff --check` passes
 
-The public external-resolution route now consumes an authenticated acquisition
-result without exposing its private declaration registry. Opaque resolution,
-cumulative-plan and artifact capabilities retain the exact upstream authority
-through artifact access. Each operation authenticates its input before and
-after work. Exact store tokens reject reconstructed, equal-state and
-cross-result substitutions. Cleanup follows a nested resolution only through a
-token-authenticated primary or owner record, with identity agreement when both
-records are authenticated. Therefore, rejecting one forged wrapper cannot
-invalidate a different valid result. The internal registry resolver and
-cumulative planner remain separate APIs for Eutaxis-owned registries.
+The public external-resolution route now consumes an authenticated acquisition result without exposing its private declaration registry. Opaque resolution, cumulative-plan and artifact capabilities retain the exact upstream authority through artifact access. Each operation authenticates its input before and after work. Exact store tokens reject reconstructed, equal-state and cross-result substitutions. Cleanup follows a nested resolution only through a token-authenticated primary or owner record, with identity agreement when both records are authenticated. Therefore, rejecting one forged wrapper cannot invalidate a different valid result. The internal registry resolver and cumulative planner remain separate APIs for Eutaxis-owned registries.
 
 The external resolution and composition checks report:
 
@@ -744,9 +524,7 @@ The external resolution and composition checks report:
 - Sphinx regenerates the API reference with zero warnings
 - `git diff --check` passes
 
-Oikos binds its repository-wide migration scope and ledger to the reviewed
-sources and consumer projections. The pilot used a reviewed Git commit as its
-rollback target. General capsule commands remain open.
+Oikos binds its repository-wide migration scope and ledger to the reviewed sources and consumer projections. The pilot used a reviewed Git commit as its rollback target. General capsule commands remain open.
 
 **Exit evidence:** the external pilot cites its acquired revisions and survives validation, resolution, enforcement, rendering, and drift checking.
 
@@ -773,8 +551,7 @@ The [draft review packet](../../src/eutaxis/releases/declaration-review-v1.draft
 
 The packet records distinct digests for semantics, authorized sources and consumer files. The first review can cite the legacy ledger. A successor review must bind both structured corpora and their typed diff.
 
-The [draft verifier](../../specs/verify_release_capsule.py) checks a capsule and its stored bytes by digest.
-The verifier checks the manifest against the lock. The workspace snapshot must match the locked files, facet registries and resources.
+The [draft verifier](../../specs/verify_release_capsule.py) checks a capsule and its stored bytes by digest. The verifier checks the manifest against the lock. The workspace snapshot must match the locked files, facet registries and resources.
 
 The bundle directory stores blobs under `blobs/sha256/` with hexadecimal filenames. To check a bundle from the repository root, set the shell variables `bundle` to its path and `capsule` to the reviewed digest.
 
@@ -799,12 +576,7 @@ conda run -n eutaxis env PYTHONPATH=src python -m specs.verify_release_capsule "
 
 #### Prepare an initial bundle
 
-The [draft preparation command](../../specs/prepare_release_capsule.py) takes
-an authenticated workspace lock and a JSON plan. Stage the compiler outputs
-and reviewed reference files beside the plan. Map logical target names to
-paths relative to the plan's directory. A golden value of `null` records
-an absent target. A golden target omitted from the outputs becomes absent
-in the candidate bundle.
+The [draft preparation command](../../specs/prepare_release_capsule.py) takes an authenticated workspace lock and a JSON plan. Stage the compiler outputs and reviewed reference files beside the plan. Map logical target names to paths relative to the plan's directory. A golden value of `null` records an absent target. A golden target omitted from the outputs becomes absent in the candidate bundle.
 
 ```json
 {
@@ -815,9 +587,7 @@ in the candidate bundle.
 }
 ```
 
-Use `null` for the ledger only where the release contract permits it. In
-`distribution`, name the archive of the compiler used to build the staged
-outputs. The command binds the exact bytes supplied for review.
+Use `null` for the ledger only where the release contract permits it. In `distribution`, name the archive of the compiler used to build the staged outputs. The command binds the exact bytes supplied for review.
 
 ```sh
 conda run -n eutaxis env PYTHONPATH=src python -m specs.prepare_release_capsule \
@@ -825,22 +595,13 @@ conda run -n eutaxis env PYTHONPATH=src python -m specs.prepare_release_capsule 
   --lock declarations/acquisition.lock.json --plan "$plan" --bundle "$bundle"
 ```
 
-The command verifies the bundle before publishing it at an absent path and
-prints its digest. Use that digest with the draft verifier to check the bundle
-again after moving or unpacking it.
+The command verifies the bundle before publishing it at an absent path and prints its digest. Use that digest with the draft verifier to check the bundle again after moving or unpacking it.
 
 #### Prepare a successor bundle
 
-Use the same command with `--predecessor-bundle "$prior_bundle"` and
-`--predecessor "$prior_digest"`. Supply only `outputs` and `distribution`
-in the JSON plan. Eutaxis reads the baseline from the prior bundle. Describe
-the complete set of new outputs in the plan. Each prior target omitted
-from that set becomes explicitly absent.
+Use the same command with `--predecessor-bundle "$prior_bundle"` and `--predecessor "$prior_digest"`. Supply only `outputs` and `distribution` in the JSON plan. Eutaxis reads the baseline from the prior bundle. Describe the complete set of new outputs in the plan. Each prior target omitted from that set becomes explicitly absent.
 
-The successor carries the verified history. Its review packet binds the
-source records, output maps and typed semantic changes. The verifier
-recomputes the changes from both semantic snapshots and checks every
-ancestor. Verify the successor by its digest with the same verifier command.
+The successor carries the verified history. Its review packet binds the source records, output maps and typed semantic changes. The verifier recomputes the changes from both semantic snapshots and checks every ancestor. Verify the successor by its digest with the same verifier command.
 
 #### Prepare a machine payload
 
@@ -855,8 +616,7 @@ Specify a decimal mode for each new file. Existing files keep their modes unless
 ]
 ```
 
-Compute the baseline digest during review with `payload_digest(read_payload(baseline))`.
-The digest covers files and directories, including empty directories and their modes.
+Compute the baseline digest during review with `payload_digest(read_payload(baseline))`. The digest covers files and directories, including empty directories and their modes.
 
 ```sh
 conda run -n eutaxis env PYTHONPATH=src python -m specs.prepare_machine_release \
@@ -869,10 +629,7 @@ Check `review.json` before deploying the staged `payload/`.
 
 #### Record operator approval
 
-After reviewing the candidate, use the [draft approval command](../../specs/approve_release_capsule.py)
-with its exact capsule digest. For an initial release, pass `--expect-empty`.
-For a successor, supply both the expected active record number and its capsule
-digest. The predecessor must match the expected active release.
+After reviewing the candidate, use the [draft approval command](../../specs/approve_release_capsule.py) with its exact capsule digest. For an initial release, pass `--expect-empty`. For a successor, supply both the expected active record number and its capsule digest. The predecessor must match the expected active release.
 
 ```sh
 conda run -n eutaxis env PYTHONPATH=src python -m specs.approve_release_capsule \
@@ -880,19 +637,11 @@ conda run -n eutaxis env PYTHONPATH=src python -m specs.approve_release_capsule 
   > "$operator_approval"
 ```
 
-Store the record outside the bundle under the operator's control. The record
-binds the capsule, review packet and expected state. To check the record,
-replace `> "$operator_approval"` with `--check "$operator_approval"`.
-The checker verifies the bundle and matches the saved bytes against the
-supplied state. The activation command derives that state from the live chain.
+Store the record outside the bundle under the operator's control. The record binds the capsule, review packet and expected state. To check the record, replace `> "$operator_approval"` with `--check "$operator_approval"`. The checker verifies the bundle and matches the saved bytes against the supplied state. The activation command derives that state from the live chain.
 
 #### Activate or recover a release
 
-Use an existing release-store directory and a separate target directory.
-The [draft command](../../specs/activate_release_capsule.py) binds the store
-to that target directory. Exclude agent readers and other writers during
-the update and any recovery. The capsule describes file bytes and absence.
-Eutaxis writes files with mode `0600`.
+Use an existing release-store directory and a separate target directory. The [draft command](../../specs/activate_release_capsule.py) binds the store to that target directory. Exclude agent readers and other writers during the update and any recovery. The capsule describes file bytes and absence. Eutaxis writes files with mode `0600`.
 
 ```sh
 conda run -n eutaxis env PYTHONPATH=src python -m specs.activate_release_capsule \
@@ -900,18 +649,11 @@ conda run -n eutaxis env PYTHONPATH=src python -m specs.activate_release_capsule
   activate "$bundle" "$capsule" --approval "$operator_approval"
 ```
 
-`status` reports the committed record. `recover` resolves a pending update.
-Both commands take the same `--store` and `--targets` values. Without a commit
-marker, `recover` restores the earlier bytes. Any conflicting edit stays in
-place. With a commit marker, `recover` clears the pending record.
+`status` reports the committed record. `recover` resolves a pending update. Both commands take the same `--store` and `--targets` values. Without a commit marker, `recover` restores the earlier bytes. Any conflicting edit stays in place. With a commit marker, `recover` clears the pending record.
 
 #### Roll back a release
 
-Use `status` to obtain the active record number and capsule digest. Pass both
-values to `rollback` under the same exclusion boundary. Eutaxis selects the
-active capsule's predecessor and restores its stored files. Eutaxis records
-the change at the next record number. The operator must approve any later
-forward update against the new record number.
+Use `status` to obtain the active record number and capsule digest. Pass both values to `rollback` under the same exclusion boundary. Eutaxis selects the active capsule's predecessor and restores its stored files. Eutaxis records the change at the next record number. The operator must approve any later forward update against the new record number.
 
 ```sh
 conda run -n eutaxis env PYTHONPATH=src python -m specs.activate_release_capsule \
@@ -919,5 +661,4 @@ conda run -n eutaxis env PYTHONPATH=src python -m specs.activate_release_capsule
   rollback --expect-record "$record" --expect-active "$active"
 ```
 
-Use `recover` if the process exits during rollback. If the rollback marker is absent,
-`recover` restores the files from the release active before the rollback.
+Use `recover` if the process exits during rollback. If the rollback marker is absent, `recover` restores the files from the release active before the rollback.

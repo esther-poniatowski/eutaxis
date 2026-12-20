@@ -46,10 +46,7 @@ The always-on regime in the current code is served by the legacy `generate` / `c
 A defensible compromise from the review:
 
 - **Whole-file ownership for new generated artifacts** (skills, output-style files, profile fragments). Already implemented for skills via [dual-ownership-marker](../adr/dual-ownership-marker.md).
-- **Managed-region ownership for the always-on regime.** Eutaxis
-  writes between explicit delimiters (`<!-- eutaxis:begin name=... -->`
-  and `<!-- eutaxis:end -->`) inside `CLAUDE.md` / `AGENTS.md`. The
-  region is regenerated; content outside it is preserved.
+- **Managed-region ownership for the always-on regime.** Eutaxis writes between explicit delimiters (`<!-- eutaxis:begin name=... -->` and `<!-- eutaxis:end -->`) inside `CLAUDE.md` / `AGENTS.md`. The region is regenerated; content outside it is preserved.
 - **Idempotency** is enforced by the marker plus a content hash; the delimiter survives reformatting.
 
 This should be promoted to an ADR before any new always-on writer lands. The two halves of the ownership policy belong in one decision so callers do not have to read open-question pages to know what `eutaxis generate` will overwrite.

@@ -8,11 +8,7 @@ index: "[Prompt writing methods](_index.md)"
 # Instruction axes and reasoning targets
 
 > [!CHECK] Scope
-> This note defines the three orthogonal axes along which authored
-> rules classify, distinguishes procedures as a separate declaration kind, fixes the vocabulary that disambiguates
-> rule sets, procedures, and tasks, and resolves the
-> reasoning-targets-vs-reasoning-traces question for axes that
-> govern model reasoning.
+> This note defines the three orthogonal axes along which authored rules classify, distinguishes procedures as a separate declaration kind, fixes the vocabulary that disambiguates rule sets, procedures, and tasks, and resolves the reasoning-targets-vs-reasoning-traces question for axes that govern model reasoning.
 
 ## Premise
 
@@ -94,106 +90,45 @@ The framework restructured as reasoning-target rules, grouped by sub-shape:
 
 **Success criteria** (R1)
 
-> A satisfactory decomposition of the target question must
-> specify, for the main question: (a) its answer-form — theorem,
-> formal criterion, definition, mechanism, taxonomy,
-> counter-example, predictive framework, or discriminating
-> comparison; (b) its scope — object class, regime, abstraction
-> level, admissible evidence; (c) the conditions of answerability
-> under that scope.
+> A satisfactory decomposition of the target question must specify, for the main question: (a) its answer-form — theorem, formal criterion, definition, mechanism, taxonomy, counter-example, predictive framework, or discriminating comparison; (b) its scope — object class, regime, abstraction level, admissible evidence; (c) the conditions of answerability under that scope.
 >
-> *Operational check:* the final artifact contains an explicit
-> answer-form line, an explicit scope line, and an enumeration
-> of currently satisfied vs missing conditions of answerability.
+> *Operational check:* the final artifact contains an explicit answer-form line, an explicit scope line, and an enumeration of currently satisfied vs missing conditions of answerability.
 
 **Subproblems the work must address** (R2)
 
-> The decomposition must convert each missing condition of
-> answerability into one or more candidate sub-questions, drawn
-> from the condition-type taxonomy: conceptual, formal,
-> evidential, identifiability, feasibility, interpretability.
-> Conditions that do not surface a sub-question are stated
-> explicitly as "currently satisfied" with the warrant.
+> The decomposition must convert each missing condition of answerability into one or more candidate sub-questions, drawn from the condition-type taxonomy: conceptual, formal, evidential, identifiability, feasibility, interpretability. Conditions that do not surface a sub-question are stated explicitly as "currently satisfied" with the warrant.
 
 **Admissibility of each sub-question** (R3)
 
-> A sub-question is admissible only if its resolution would
-> change the status of the main question — by reducing the set
-> of admissible answers, forcing a reformulation, or making a
-> previously indistinguishable distinction visible.
+> A sub-question is admissible only if its resolution would change the status of the main question — by reducing the set of admissible answers, forcing a reformulation, or making a previously indistinguishable distinction visible.
 >
-> *Operational check:* each sub-question carries a one-line
-> "effect on main question" statement; sub-questions whose
-> statement is materially empty are removed before further
-> consideration.
+> *Operational check:* each sub-question carries a one-line "effect on main question" statement; sub-questions whose statement is materially empty are removed before further consideration.
 
 **Functional type of each sub-question** (R4)
 
-> Each sub-question is one of: *analytic* (removes a planning-time
-> obstacle, unconditional validity), *abductive* (responds to a
-> resistance encountered in inquiry, validity conditioned on a
-> structural hypothesis $H_R$), or *constructive* (expands the
-> conceptual vocabulary; downstream sub-questions are
-> semantically undefined until this one resolves).
+> Each sub-question is one of: *analytic* (removes a planning-time obstacle, unconditional validity), *abductive* (responds to a resistance encountered in inquiry, validity conditioned on a structural hypothesis $H_R$), or *constructive* (expands the conceptual vocabulary; downstream sub-questions are semantically undefined until this one resolves).
 >
-> *Verification:* abductive sub-questions carry the explicit
-> conditioning hypothesis; constructive sub-questions are marked
-> as vocabulary-expanding; analytic sub-questions carry no
-> condition.
+> *Verification:* abductive sub-questions carry the explicit conditioning hypothesis; constructive sub-questions are marked as vocabulary-expanding; analytic sub-questions carry no condition.
 
 **Filtering criterion** (R5)
 
-> Each candidate sub-question is assigned exactly one status:
-> *necessary* (without it, the main question becomes impossible,
-> invalid, or uninterpretable), *useful* (improves robustness,
-> scope, or explanatory force), or *decorative* (resolution does
-> not materially affect the main answer). Decorative
-> sub-questions are removed.
+> Each candidate sub-question is assigned exactly one status: *necessary* (without it, the main question becomes impossible, invalid, or uninterpretable), *useful* (improves robustness, scope, or explanatory force), or *decorative* (resolution does not materially affect the main answer). Decorative sub-questions are removed.
 
 **Prioritisation criterion** (R6)
 
-> Retained sub-questions are ranked along three properties:
-> *diagnostic power* (how sharply the resolution would constrain
-> the admissible answers), *feasibility* (whether progress is
-> possible now with available tools), *structural centrality*
-> (whether the sub-question concerns a load-bearing assumption).
-> The selected next sub-question is the one whose least
-> favourable plausible answer would still eliminate a substantial
-> portion of the currently live possibilities.
+> Retained sub-questions are ranked along three properties: *diagnostic power* (how sharply the resolution would constrain the admissible answers), *feasibility* (whether progress is possible now with available tools), *structural centrality* (whether the sub-question concerns a load-bearing assumption). The selected next sub-question is the one whose least favourable plausible answer would still eliminate a substantial portion of the currently live possibilities.
 
 **Revision triggers** (R7)
 
-> The decomposition is revised locally when any of the following
-> appear: derivational impasse, empirical or formal anomaly,
-> conceptual tension, interpretive ambiguity, counter-example.
-> The revision records the resistance, names what is missing,
-> false, or misaligned, formulates a repair sub-question
-> (abductive under hypothesis $H_R$, or constructive if the
-> resistance signals vocabulary insufficiency), and invalidates
-> every sub-question conditioned on a hypothesis the resistance
-> refutes.
+> The decomposition is revised locally when any of the following appear: derivational impasse, empirical or formal anomaly, conceptual tension, interpretive ambiguity, counter-example. The revision records the resistance, names what is missing, false, or misaligned, formulates a repair sub-question (abductive under hypothesis $H_R$, or constructive if the resistance signals vocabulary insufficiency), and invalidates every sub-question conditioned on a hypothesis the resistance refutes.
 
 **Failure-mode avoidance** (R8)
 
-> The decomposition must not exhibit any of: thematic
-> decomposition (mirroring literature instead of epistemic
-> obstacles), workflow decomposition (stages instead of
-> obstacles), tool-availability decomposition (what can be done
-> instead of what must be known), equal-footing treatment (no
-> dependency structure surfaces), premature validation (testing
-> before concepts are clarified), vocabulary inertia (preserving
-> a conceptual language that cannot express the needed
-> distinctions), absence of falsifying leverage, or silently
-> unconditional failure-induced sub-questions.
+> The decomposition must not exhibit any of: thematic decomposition (mirroring literature instead of epistemic obstacles), workflow decomposition (stages instead of obstacles), tool-availability decomposition (what can be done instead of what must be known), equal-footing treatment (no dependency structure surfaces), premature validation (testing before concepts are clarified), vocabulary inertia (preserving a conceptual language that cannot express the needed distinctions), absence of falsifying leverage, or silently unconditional failure-induced sub-questions.
 
 **Output structure** (S1)
 
-> The final artifact includes a dependency register in which
-> each sub-question carries: type, dependencies, effect on the
-> main question, status, priority, conditioned-on (for
-> abductive and constructive sub-questions). The main question
-> is restated if revised; the relation between $Q$ and any $Q'$
-> is stated.
+> The final artifact includes a dependency register in which each sub-question carries: type, dependencies, effect on the main question, status, priority, conditioned-on (for abductive and constructive sub-questions). The main question is restated if revised; the relation between $Q$ and any $Q'$ is stated.
 
 ### What the restructuring preserved and what it changed
 
@@ -236,10 +171,4 @@ Compositional selection ("include rule set A + rule X from set B, minus rule Y f
 ---
 
 > [!LINKS] Related
-> [reasoning-process](reasoning-process.md) — within-trace
-> reasoning specification and the model-class taxonomy.
-> [style-tone](style-tone.md) — the surface-style axis in detail.
-> [output-formatting](output-formatting.md) — the
-> output-structure axis in detail.
-> [Three rule axes and the procedure kind](../adr/three-rule-axes-and-procedure-kind.md)
-> — the formal decision and discarded alternatives.
+> [reasoning-process](reasoning-process.md) — within-trace reasoning specification and the model-class taxonomy. [style-tone](style-tone.md) — the surface-style axis in detail. [output-formatting](output-formatting.md) — the output-structure axis in detail. [Three rule axes and the procedure kind](../adr/three-rule-axes-and-procedure-kind.md) — the formal decision and discarded alternatives.
