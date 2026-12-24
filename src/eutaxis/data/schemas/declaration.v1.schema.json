@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eutaxis.dev/schemas/declaration-v1.schema.json",
+  "$id": "https://eutaxis.dev/schemas/declaration.v1.schema.json",
   "title": "Eutaxis declaration contract version 1",
   "type": "object",
   "required": [
@@ -16,7 +16,7 @@
     {
       "allOf": [
         {
-          "$ref": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json#/$defs/rule-set"
+          "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/rule-set"
         },
         {
           "properties": {
@@ -34,29 +34,29 @@
       "$ref": "#/$defs/bound-rule"
     },
     {
-      "$ref": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json#/$defs/procedure"
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/procedure"
     },
     {
-      "$ref": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json#/$defs/resolution-policy"
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/resolution-policy"
     },
     {
-      "$ref": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json#/$defs/composition-manifest"
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/composition-manifest"
     },
     {
-      "$ref": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json#/$defs/evaluator"
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/evaluator"
     },
     {
-      "$ref": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json#/$defs/operation"
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/operation"
     },
     {
-      "$ref": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json#/$defs/decision"
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/decision"
     }
   ],
   "$defs": {
     "bound-rule": {
       "allOf": [
         {
-          "$ref": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json#/$defs/rule"
+          "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/rule"
         },
         {
           "required": [

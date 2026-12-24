@@ -16,8 +16,8 @@ from .. import data_path
 from .exceptions import AcquisitionContractError
 from .canonical_json import CanonicalJsonError, require_unicode_scalar_text
 
-MANIFEST_SCHEMA_FILENAME = "external-acquisition-manifest-v1.schema.json"
-LOCK_SCHEMA_FILENAME = "external-acquisition-lock-v1.schema.json"
+MANIFEST_SCHEMA_FILENAME = "external-acquisition-manifest.v1.schema.json"
+LOCK_SCHEMA_FILENAME = "external-acquisition-lock.v1.schema.json"
 
 
 def acquisition_manifest_schema_path() -> Path:

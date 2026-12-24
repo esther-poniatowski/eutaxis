@@ -364,19 +364,19 @@ def test_every_supported_editable_property_has_a_shape_compatible_x_kind() -> No
     }
     schema_files = (
         schema_path(),
-        schema_path().with_name("declaration-v1.base.schema.json"),
-        schema_path().with_name("context-facets-v1.schema.json"),
-        schema_path().with_name("context-facets-v1.base.schema.json"),
+        schema_path().with_name("declaration.v1.base.schema.json"),
+        schema_path().with_name("context-facets.v1.schema.json"),
+        schema_path().with_name("context-facets.v1.base.schema.json"),
     )
 
     excluded = {
-        "declaration-v1.base.schema.json.$defs.applicability.oneOf.3.value",
-        "declaration-v1.base.schema.json.$defs.applicability.oneOf.3.allOf.1.then.value",
-        "declaration-v1.base.schema.json.$defs.binding.oneOf.1.literal",
-        "declaration-v1.base.schema.json.$defs.closed-object-schema.properties",
-        "declaration-v1.base.schema.json.$defs.evaluator.allOf.1.evidence-schema",
-        "declaration-v1.base.schema.json.$defs.operation.allOf.1.outputs",
-        "context-facets-v1.base.schema.json.$defs.context-facet.value-schema",
+        "declaration.v1.base.schema.json.$defs.applicability.oneOf.3.value",
+        "declaration.v1.base.schema.json.$defs.applicability.oneOf.3.allOf.1.then.value",
+        "declaration.v1.base.schema.json.$defs.binding.oneOf.1.literal",
+        "declaration.v1.base.schema.json.$defs.closed-object-schema.properties",
+        "declaration.v1.base.schema.json.$defs.evaluator.allOf.1.evidence-schema",
+        "declaration.v1.base.schema.json.$defs.operation.allOf.1.outputs",
+        "context-facets.v1.base.schema.json.$defs.context-facet.value-schema",
     }
 
     def resolve(

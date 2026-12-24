@@ -32,7 +32,7 @@ The `common_sources` list feeds the cumulative-file surface (`eutaxis generate`)
 
 The key `_schema` declares the format of the file. The current value is `eutaxis:configuration@2`. Eutaxis still reads version 1 configurations, whose sources are Markdown files only. A declaration source requires version 2. Therefore, an older Eutaxis reader rejects the whole version 2 file instead of silently ignoring a structured source. A missing or unsupported identifier is a configuration error, and the message names version 2 as the current value.
 
-The JSON Schema [`configuration-v2.schema.json`](../../src/eutaxis/data/schemas/configuration-v2.schema.json) publishes the contract `eutaxis:configuration@2` and lets a consumer validate its `eutaxis.yml`. A version 1 file reaches version 2 when the value of `_schema` becomes `eutaxis:configuration@2`. Every other key keeps its form and its meaning.
+The JSON Schema [`configuration.v2.schema.json`](../../src/eutaxis/data/schemas/configuration.v2.schema.json) publishes the contract `eutaxis:configuration@2` and lets a consumer validate its `eutaxis.yml`. A version 1 file reaches version 2 when the value of `_schema` becomes `eutaxis:configuration@2`. Every other key keeps its form and its meaning.
 
 ## Source entries
 

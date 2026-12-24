@@ -24,12 +24,12 @@ def _draft_verifier(name: str) -> Draft202012Validator:
 
 @pytest.fixture
 def verifier() -> Draft202012Validator:
-    return _draft_verifier("declaration-release-v1.draft.schema.json")
+    return _draft_verifier("declaration-release.v1.draft.schema.json")
 
 
 @pytest.fixture
 def review_verifier() -> Draft202012Validator:
-    return _draft_verifier("declaration-review-v1.draft.schema.json")
+    return _draft_verifier("declaration-review.v1.draft.schema.json")
 
 
 @pytest.fixture

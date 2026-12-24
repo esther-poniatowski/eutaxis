@@ -105,7 +105,7 @@ def _object(content: bytes) -> dict[str, Any]:
 
 def _load_record(blobs: ByteStore, address: str, record: str) -> dict[str, Any]:
     """Validate a content-addressed draft record."""
-    name = f"declaration-{record}-v1.draft.schema.json"
+    name = f"declaration-{record}.v1.draft.schema.json"
     schema = json.loads(Path(__file__).with_name(name).read_text(encoding="utf-8"))
     value = _object(_read(blobs, address))
     Draft202012Validator(schema).validate(value)

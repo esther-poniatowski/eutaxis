@@ -30,10 +30,10 @@ from .source import (
     nearest_location,
 )
 
-SCHEMA_FILENAME = "declaration-v1.schema.json"
-BASE_SCHEMA_FILENAME = "declaration-v1.base.schema.json"
-FACET_SCHEMA_FILENAME = "context-facets-v1.schema.json"
-FACET_BASE_SCHEMA_FILENAME = "context-facets-v1.base.schema.json"
+SCHEMA_FILENAME = "declaration.v1.schema.json"
+BASE_SCHEMA_FILENAME = "declaration.v1.base.schema.json"
+FACET_SCHEMA_FILENAME = "context-facets.v1.schema.json"
+FACET_BASE_SCHEMA_FILENAME = "context-facets.v1.base.schema.json"
 
 
 def _contract_metadata(bound_filename: str) -> tuple[str, int, str]:

@@ -16,7 +16,7 @@ from .exceptions import ResolutionDiagnosticError
 from .query_packet_schema import _EVENT_BASE_FIELDS, _EVENT_FIELDS
 from .resolution import ResolutionErrorCode
 
-RESOLUTION_DIAGNOSTIC_SCHEMA_FILENAME = "resolution-diagnostic-v1.schema.json"
+RESOLUTION_DIAGNOSTIC_SCHEMA_FILENAME = "resolution-diagnostic.v1.schema.json"
 
 
 def resolution_diagnostic_schema_path() -> Path:

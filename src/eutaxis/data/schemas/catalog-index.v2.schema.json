@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eutaxis.dev/schemas/catalog-index-v2.schema.json",
+  "$id": "https://eutaxis.dev/schemas/catalog-index.v2.schema.json",
   "title": "Eutaxis static catalog index revision 2",
   "type": "object",
   "required": [

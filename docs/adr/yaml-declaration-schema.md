@@ -9,7 +9,7 @@ index: "[Architecture decisions](_index.md)"
 
 ## Status
 
-Accepted. The [bound declaration contract](../../src/eutaxis/data/schemas/declaration-v1.schema.json) and [bound context-facet contract](../../src/eutaxis/data/schemas/context-facets-v1.schema.json) govern author-editable YAML. Their base schemas define the reusable structures without binding a source document. Eutaxis 0.0.0 has not released schema 1. Therefore, this correction retains version 1 and migrates the closed repository corpus atomically.
+Accepted. The [bound declaration contract](../../src/eutaxis/data/schemas/declaration.v1.schema.json) and [bound context-facet contract](../../src/eutaxis/data/schemas/context-facets.v1.schema.json) govern author-editable YAML. Their base schemas define the reusable structures without binding a source document. Eutaxis 0.0.0 has not released schema 1. Therefore, this correction retains version 1 and migrates the closed repository corpus atomically.
 
 ## Purpose
 
@@ -347,7 +347,7 @@ During the first compilation slice, reviewed Python callables receive exact vers
 
 Reviewed Python, rather than YAML, names executable callables. During the normative gate, each exact checker key maps to one callable and one input contract. When Eutaxis compiles, each exact callable key maps to its implementation. Detector runners belong to the enforcement phase. Manual evaluators cannot enter the checker registry. Therefore, authored YAML cannot introduce a command or module path. Authored YAML also cannot supply executable code.
 
-Packaged known-failure descriptors live under `src/eutaxis/data/evaluator-fixtures/v1/` as YAML and conform to the closed `evaluator-fixture-v1` schema. A descriptor contains `schema-version: 1`, a stable `id`, an exact `evaluator` reference, `input-revision: declaration-v1`, an `input` object, and `expected-state: violated`. The input object contains non-empty `sources` and one `facet-registry`. These resource paths use POSIX separators, are relative to the descriptor directory, contain no `..` segment, and must resolve within the packaged fixture root.
+Packaged known-failure descriptors live under `src/eutaxis/data/evaluator-fixtures/v1/` as YAML and conform to the closed `evaluator-fixture.v1` schema. A descriptor contains `schema-version: 1`, a stable `id`, an exact `evaluator` reference, `input-revision: declaration-v1`, an `input` object, and `expected-state: violated`. The input object contains non-empty `sources` and one `facet-registry`. These resource paths use POSIX separators, are relative to the descriptor directory, contain no `..` segment, and must resolve within the packaged fixture root.
 
 The version 1 checker declares five known failures:
 

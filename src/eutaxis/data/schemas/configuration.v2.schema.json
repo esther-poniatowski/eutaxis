@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eutaxis.dev/schemas/configuration-v2.schema.json",
+  "$id": "https://eutaxis.dev/schemas/configuration.v2.schema.json",
   "title": "Eutaxis configuration version 2",
   "description": "The configuration file eutaxis.yml, which declares shared sources, per-agent sources, and output targets. Relative paths written in the file resolve against the root of the command.",
   "type": "object",

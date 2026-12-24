@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eutaxis.dev/schemas/context-facets-v1.base.schema.json",
+  "$id": "https://eutaxis.dev/schemas/context-facets.v1.base.schema.json",
   "title": "Eutaxis context-facet registry base version 1",
   "type": "object",
   "required": [

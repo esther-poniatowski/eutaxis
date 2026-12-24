@@ -19,7 +19,7 @@ from .. import data_path
 from .exceptions import EvaluatorFixtureSchemaError
 from .source import DocumentPath, SourceMap, format_document_path, nearest_location
 
-FIXTURE_SCHEMA_FILENAME = "evaluator-fixture-v1.schema.json"
+FIXTURE_SCHEMA_FILENAME = "evaluator-fixture.v1.schema.json"
 
 
 def evaluator_fixture_schema_path() -> Path:

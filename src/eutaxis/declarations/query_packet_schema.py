@@ -23,7 +23,7 @@ from .exceptions import QueryPacketError
 from .canonical_json import jcs_bytes
 from .models import json_values_equal
 
-QUERY_PACKET_SCHEMA_FILENAME = "query-packet-v1.schema.json"
+QUERY_PACKET_SCHEMA_FILENAME = "query-packet.v1.schema.json"
 
 
 def query_packet_schema_path() -> Path:

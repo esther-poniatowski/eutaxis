@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eutaxis.invalid/schemas/external-acquisition-manifest-v1.schema.json",
+  "$id": "https://eutaxis.invalid/schemas/external-acquisition-manifest.v1.schema.json",
   "title": "External acquisition manifest version 1",
   "type": "object",
   "additionalProperties": false,

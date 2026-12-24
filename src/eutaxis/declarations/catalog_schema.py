@@ -14,9 +14,9 @@ from jsonschema.exceptions import best_match  # type: ignore[import-untyped]
 from .. import data_path
 from .exceptions import DeclarationCatalogError
 
-CATALOG_INDEX_SCHEMA_FILENAME = "catalog-index-v2.schema.json"
+CATALOG_INDEX_SCHEMA_FILENAME = "catalog-index.v2.schema.json"
 _CATALOG_INDEX_SCHEMA_FILENAMES = {
-    1: "catalog-index-v1.schema.json",
+    1: "catalog-index.v1.schema.json",
     2: CATALOG_INDEX_SCHEMA_FILENAME,
 }
 

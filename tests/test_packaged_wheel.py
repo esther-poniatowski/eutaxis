@@ -45,10 +45,10 @@ def test_built_wheel_contains_every_packaged_acquisition_resource(
         names = set(archive.namelist())
     expected = {
         f"eutaxis/data/{PACKAGED_FACET_PATH}",
-        "eutaxis/data/schemas/context-facets-v1.base.schema.json",
-        "eutaxis/data/schemas/context-facets-v1.schema.json",
-        "eutaxis/data/schemas/declaration-v1.base.schema.json",
-        "eutaxis/data/schemas/declaration-v1.schema.json",
+        "eutaxis/data/schemas/context-facets.v1.base.schema.json",
+        "eutaxis/data/schemas/context-facets.v1.schema.json",
+        "eutaxis/data/schemas/declaration.v1.base.schema.json",
+        "eutaxis/data/schemas/declaration.v1.schema.json",
         *(
             f"eutaxis/data/declarations/v1/{path}"
             for path in PACKAGED_DECLARATION_PATHS

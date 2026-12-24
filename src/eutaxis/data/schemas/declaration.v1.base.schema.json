@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://eutaxis.dev/schemas/declaration-v1.base.schema.json",
+  "$id": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json",
   "title": "Eutaxis declaration base version 1",
   "oneOf": [
     {

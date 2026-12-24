@@ -23,7 +23,7 @@ from eutaxis.instructions.config import CONFIG_SCHEMA, CONFIG_SCHEMA_V1
 Document = dict[str, Any]
 
 SCHEMA: Document = json.loads(
-    (data_path() / "schemas" / "configuration-v2.schema.json").read_text(
+    (data_path() / "schemas" / "configuration.v2.schema.json").read_text(
         encoding="utf-8"
     )
 )

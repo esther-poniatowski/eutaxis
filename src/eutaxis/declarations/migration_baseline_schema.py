@@ -16,7 +16,7 @@ from .. import data_path
 from .exceptions import MigrationBaselineError
 from .source import DocumentPath, SourceMap, format_document_path, nearest_location
 
-MIGRATION_BASELINE_SCHEMA_FILENAME = "migration-baseline-v1.schema.json"
+MIGRATION_BASELINE_SCHEMA_FILENAME = "migration-baseline.v1.schema.json"
 
 
 def migration_baseline_schema_path() -> Path:
