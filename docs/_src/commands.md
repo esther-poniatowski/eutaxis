@@ -11,6 +11,14 @@ Cross-agent command compilation: load command definitions, render them for each 
    :show-inheritance:
 ```
 
+## Independent review evidence
+
+```{eval-rst}
+.. automodule:: eutaxis.commands.review_evidence
+   :members:
+   :show-inheritance:
+```
+
 ## Registry
 
 ```{eval-rst}

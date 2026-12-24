@@ -83,6 +83,84 @@ source.
 * **Return type:**
   [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[*CommandSource*](#eutaxis.commands.models.CommandSource)]
 
+<a id="module-eutaxis.commands.review_evidence"></a>
+
+<a id="independent-review-evidence"></a>
+
+## Independent review evidence
+
+Bind independent judgments to exact inputs without interpreting their merit.
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget"></a>
+
+### *class* eutaxis.commands.review_evidence.ReviewTarget(author, source, task, draft, criteria)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+The trusted inputs to one review, independent of host and domain.
+
+* **Parameters:**
+  * **author** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
+  * **source** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
+  * **task** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
+  * **draft** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
+  * **criteria** ([*Mapping*](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*)
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.author"></a>
+
+#### author *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.source"></a>
+
+#### source *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.task"></a>
+
+#### task *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.draft"></a>
+
+#### draft *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.criteria"></a>
+
+#### criteria *: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.binding"></a>
+
+#### binding()
+
+Identify every input by its exact UTF-8 bytes.
+
+```pycon
+>>> target = ReviewTarget("a", "source", "task", "draft", {"scope": "Check scope"})
+>>> target.binding()["author"]
+'a'
+```
+
+* **Return type:**
+  [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+<a id="eutaxis.commands.review_evidence.validate_review"></a>
+
+### eutaxis.commands.review_evidence.validate_review(target, record)
+
+Validate a review against independently supplied inputs.
+
+The caller supplies observed identities. This check establishes coverage,
+exact quotations and revision identity. Semantic judgments remain with
+the reviewer. A changed input requires a new review.
+
+* **Parameters:**
+  * **target** ([*ReviewTarget*](#eutaxis.commands.review_evidence.ReviewTarget)) – Current source, task, draft, author and criteria.
+  * **record** (*Mapping* *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*object*](https://docs.python.org/3/builtins/functions.html#object) *]*) – Input binding, reviewer identity and one judgment per criterion.
+* **Returns:**
+  Unresolved questions take priority over requested changes.
+* **Return type:**
+  ReviewStatus
+* **Raises:**
+  [**CommandError**](#eutaxis.commands.exceptions.CommandError) – The record is incomplete, inconsistent or bound to other inputs.
+
 <a id="module-eutaxis.commands.registry"></a>
 
 <a id="registry"></a>
