@@ -165,6 +165,10 @@ def test_cumulative_planner_rejects_other_manifest_mechanisms(
     path = root / "manifest.yaml"
     document = yaml.safe_load(path.read_text(encoding="utf-8"))
     document["mechanism"] = mechanism
+    # The manifest schema requires `invocation` for this mechanism alone,
+    # so the fixture must hold it to reach the planner check under test.
+    if mechanism == "separate-directory":
+        document["invocation"] = ["model"]
     path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
 
     with pytest.raises(CompositionError) as captured:
