@@ -183,7 +183,7 @@ Two folders govern a `skills` subcommand. The [root](#root-and-configuration-fil
 | `loading-unit list` | List each loading unit with its measured size and publication owner. |
 | `loading-unit show` | Report one loading unit's exact files, generated manifests and closure digest. |
 
-The failure-mode gate ([failure-mode-as-source-field](../adr/failure-mode-as-source-field.md)) applies at render time: the renderer refuses to emit a `model-invoked` artifact from a silent-failure source and a `user-invoked` artifact whose `required-visibility` is `pre-invocation`. There is no `--force` escape for these checks.
+The failure-mode gate ([failure-mode-as-source-field](../adr/failure-mode-as-source-field.md)) applies at render time: the renderer refuses to emit a `model-invoked` artifact from a silent-failure source and a `user-invoked` artifact whose `required-visibility` is `pre-invocation`. There is no `--force` escape for these checks. A silent source passes both checks when it declares a non-blank `model-activation-reason` and its `invocation` includes `model` ([model-activation-of-silent-sources](../adr/model-activation-of-silent-sources.md)).
 
 A source whose frontmatter declares `disclosure: progressive` compiles to a [split Skill](concepts.md#progressive-disclosure): an index in `SKILL.md` and one file per rule under `rules/`. The commands `show`, `install` and `diff` handle the rule files together with the other files of the artifact.
 

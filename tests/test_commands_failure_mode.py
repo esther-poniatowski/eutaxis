@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from eutaxis.commands import (
     load_sources,
     render_command,
 )
+from eutaxis.commands.exceptions import CommandRenderError
 from eutaxis.commands.models import CommandSource, TargetsSpec
 from eutaxis.commands.rendering import ENTRYPOINT_FILENAME
 
@@ -128,3 +130,69 @@ def test_model_and_user_invocation_codex_omits_policy(tmp_path: Path) -> None:
     paths = {f.relative_path for f in artifact.files}
     # No derived policy file when 'model' is among the permitted routes.
     assert "agents/openai.yaml" not in paths
+
+
+def _write_source(tmp_path: Path, frontmatter: str) -> Path:
+    src_path = tmp_path / ".eutaxis" / "commands" / "rs.md"
+    src_path.parent.mkdir(parents=True, exist_ok=True)
+    src_path.write_text(
+        f"---\nname: rs\ndescription: d\n{frontmatter}---\nbody\n", encoding="utf-8"
+    )
+    return src_path
+
+
+def test_loader_reads_the_model_activation_reason(tmp_path: Path) -> None:
+    _write_source(
+        tmp_path,
+        "invocation: [model, user]\nfailure-mode: silent\n"
+        "required-visibility: pre-invocation\n"
+        "model-activation-reason: The description names every governed operation.\n",
+    )
+    src = next(
+        s for s in load_sources(home=tmp_path, project_root=tmp_path) if s.name == "rs"
+    )
+    assert (
+        src.model_activation_reason == "The description names every governed operation."
+    )
+
+    check_failure_mode(src)  # no raise
+    artifact = render_command(
+        src, get_adapter("claude"), project_root=tmp_path, home=tmp_path
+    )
+    skill = next(
+        f.content for f in artifact.files if f.relative_path == ENTRYPOINT_FILENAME
+    )
+    assert "disable-model-invocation" not in skill
+    assert "model-activation-reason" not in skill
+
+
+def test_loader_rejects_a_non_string_reason(tmp_path: Path) -> None:
+    _write_source(
+        tmp_path,
+        "invocation: [model]\nfailure-mode: silent\nrequired-visibility: pre-action\n"
+        "model-activation-reason: [a, b]\n",
+    )
+    with pytest.raises(CommandRenderError, match="must be a string"):
+        load_sources(home=tmp_path, project_root=tmp_path)
+
+
+def test_check_failure_mode_rejects_the_opt_in_without_model_route() -> None:
+    src = replace(
+        _make_source(
+            invocation=("user",),
+            failure_mode="silent",
+            required_visibility="pre-action",
+        ),
+        model_activation_reason="The description names every governed operation.",
+    )
+    with pytest.raises(FailureModeError, match="model-activation-reason"):
+        check_failure_mode(src)
+
+
+def test_check_failure_mode_rejects_the_opt_in_on_visible_source() -> None:
+    src = replace(
+        _make_source(invocation=("model",), failure_mode="visible"),
+        model_activation_reason="The description names every governed operation.",
+    )
+    with pytest.raises(FailureModeError, match="only to silent-failure"):
+        check_failure_mode(src)

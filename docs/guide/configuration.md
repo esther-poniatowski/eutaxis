@@ -103,7 +103,7 @@ task_modules:
 | `rule_index_source` | source entry | no | Source used for this module's standalone rule-index row. Defaults to `path`. |
 | `skill_source` | declaration source entry | no | Authenticated rule-set source for the installed Skill and its loading units. Defaults to `path`. |
 
-Markdown Skill sources require `invocation` and `failure-mode` in their frontmatter. Silent sources also require `required-visibility`. The compiler checks these fields against the [source schema](concepts.md).
+Markdown Skill sources require `invocation` and `failure-mode` in their frontmatter. Silent sources also require `required-visibility`. A silent source may declare `model-activation-reason` to ship in a Skill whose `invocation` includes `model`. The compiler checks these fields against the [source schema](concepts.md).
 
 The optional field `rule_index_source` accepts the same Markdown or declaration source grammar as the `common_sources` list. When this field holds a declaration source, its `module` must equal the task module `id`. The example keeps the Markdown file as the Skill source, while an authenticated manifest supplies the module's index labels:
 

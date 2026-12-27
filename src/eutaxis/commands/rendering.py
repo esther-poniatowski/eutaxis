@@ -80,6 +80,10 @@ def check_failure_mode(source: CommandSource) -> None:
       deciding which procedure applies, so it routes only to the
       always-on body.
 
+    A ``silent`` source that declares ``model-activation-reason`` is exempt
+    from both refusals when its invocation includes ``"model"``; the
+    ``model-activation-of-silent-sources`` ADR records the opt-in.
+
     Raises
     ------
     FailureModeError
@@ -91,6 +95,7 @@ def check_failure_mode(source: CommandSource) -> None:
             source=str(source.source_path),
             failure_mode=source.failure_mode,
             required_visibility=source.required_visibility,
+            model_activation_reason=source.model_activation_reason,
         )
         validate_skill_placement((candidate,), source.invocation)
     except SkillPlacementError as error:

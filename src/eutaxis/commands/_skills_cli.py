@@ -227,9 +227,14 @@ def cli_list(
             if source.disclosure == DISCLOSURE_INLINE
             else f", disclosure: {source.disclosure}"
         )
+        opt_in = (
+            ""
+            if source.model_activation_reason is None
+            else ", model activation accepted"
+        )
         typer.echo(
             f"- {source.name} [invocation: {'/'.join(source.invocation)}, "
-            f"failure-mode: {source.failure_mode}{disclosure}] "
+            f"failure-mode: {source.failure_mode}{opt_in}{disclosure}] "
             f"-> [{targets}]: {source.description}"
         )
 

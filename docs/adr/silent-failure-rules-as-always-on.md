@@ -9,7 +9,7 @@ index: "[Architecture decisions](_index.md)"
 
 ## Status
 
-Accepted.
+Accepted. [model-activation-of-silent-sources](model-activation-of-silent-sources.md) amends principles 1 and 2, the decision criterion, the paragraph on user-invoked procedure Skills, the placement table of the rationale, and the consequence that keeps rules needed before activation in the always-on body.
 
 ## Context
 

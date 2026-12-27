@@ -9,7 +9,7 @@ index: "[Architecture decisions](_index.md)"
 
 ## Status
 
-Accepted.
+Accepted. [model-activation-of-silent-sources](model-activation-of-silent-sources.md) amends the `pre-invocation` value of the required-visibility refinement, the compiler-side enforcement, and the statement that the enforcement is unconditional.
 
 Closes [silent-failure-classification](../open-questions/silent-failure-classification.md).
 

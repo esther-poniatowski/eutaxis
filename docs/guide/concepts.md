@@ -119,6 +119,7 @@ Every Markdown file listed under `task_modules` must declare four frontmatter fi
 | `invocation` | yes | non-empty list of `user`, `model` | Permitted invocation routes (see [Invocation routes](#invocation-routes) below). |
 | `failure-mode` | yes | `silent`, `visible` | Silent-failure classification per the [failure-mode-as-source-field](../adr/failure-mode-as-source-field.md) ADR. |
 | `required-visibility` | required when `failure-mode: silent`; forbidden otherwise | `pre-invocation`, `pre-action` | Distinguishes rules that must be visible before the model decides which procedure applies from rules that must be visible before the first irreversible action. |
+| `model-activation-reason` | no; allowed only when `failure-mode: silent` and `invocation` includes `model` | non-blank string | States why the author of a silent source accepts model-judgment activation, as required by the [model-activation-of-silent-sources](../adr/model-activation-of-silent-sources.md) ADR. |
 | `disclosure` | no | `inline` (default), `progressive` | Layout of the compiled Skill (see [Progressive disclosure](#progressive-disclosure) below). |
 
 The frontmatter block below declares every required field for a Skill-eligible source module:
@@ -152,7 +153,7 @@ The compiler refuses two placements:
 - A source with `failure-mode: silent` cannot ship as a Skill that admits model invocation (`"model"` in `invocation`). The model-judgment activation gate provides no visibility guarantee before the first irreversible action.
 - A source with `failure-mode: silent` and `required-visibility: pre-invocation` cannot ship as any Skill. The rule must be visible *before* the agent decides which procedure applies; only the always-on cumulative file provides that guarantee.
 
-Both refusals raise a typed error naming the source path and the violated rule. There is no `--force` escape. The full rationale is recorded in the [failure-mode-as-source-field](../adr/failure-mode-as-source-field.md) ADR; the upstream activation-regime model is in [silent-failure-rules-as-always-on](../adr/silent-failure-rules-as-always-on.md).
+Both refusals raise a typed error naming the source path and the violated rule. There is no `--force` escape. A silent source is exempt from both refusals when it declares a non-blank `model-activation-reason` and its `invocation` includes `model`. The author of that source writes a Skill description that names each operation governed by the rules of the source, as the [model-activation-of-silent-sources](../adr/model-activation-of-silent-sources.md) ADR requires. The field is invalid on a `visible` source, with a blank reason, or without the `model` route; each of these declarations raises `FailureModeError` at render time. The full rationale is recorded in the [failure-mode-as-source-field](../adr/failure-mode-as-source-field.md) ADR; the upstream activation-regime model is in [silent-failure-rules-as-always-on](../adr/silent-failure-rules-as-always-on.md).
 
 ### Progressive disclosure
 

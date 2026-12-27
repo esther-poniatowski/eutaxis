@@ -132,6 +132,13 @@ class CommandSource:
     first irreversible action. Must be ``None`` for ``visible``
     sources."""
 
+    model_activation_reason: str | None = None
+    """Optional for ``silent`` sources only. A non-empty reason why the
+    author accepts model-judgment activation for the source.
+    Its presence admits a ``silent`` source in a Skill whose invocation
+    includes ``"model"``, whatever its ``required_visibility``. See the
+    [model-activation-of-silent-sources] ADR."""
+
     argument_hint: str = ""
     """Optional ``argument-hint`` value (UX hint, e.g. ``"[--all]"``)."""
 

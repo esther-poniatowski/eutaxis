@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- `model-activation-reason` source field per the [model-activation-of-silent-sources](docs/adr/model-activation-of-silent-sources.md) ADR. With a non-blank reason, a silent Markdown source may ship in a Skill whose `invocation` includes `model`. Without the field, both refusals of the failure-mode gate hold. `eutaxis skills list` prints `model activation accepted` for each source that declares the field.
 - `task_modules[i].description` falls back to the file's YAML frontmatter when omitted from the config; config-level entries remain optional overrides.
 - `eutaxis scan` reports drift between configured instruction files and the files present on disk. The `--register` flag prints a YAML snippet ready to paste into the config. Instruction files with `enabled: false` in their frontmatter are excluded from the unregistered report.
 - `failure-mode` and `required-visibility` source fields per the [failure-mode-as-source-field](docs/adr/failure-mode-as-source-field.md) ADR. The renderer refuses to emit a skill that admits model invocation from a silent-failure source, and any skill from a silent-failure source whose `required-visibility` is `pre-invocation`. The gate is unconditional (no `--force` escape).

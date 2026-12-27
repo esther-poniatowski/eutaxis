@@ -24,6 +24,7 @@ Open architectural questions — items the ADR set does not resolve — live und
 - [Activation regime as the classification axis](activation-regime-as-classification-axis.md)
 - [Silent-failure rules as always-on](silent-failure-rules-as-always-on.md)
 - [Failure-mode classification as a source field](failure-mode-as-source-field.md)
+- [Model activation of silent sources](model-activation-of-silent-sources.md)
 - [Rule sources as structured templates](rule-sources-as-structured-templates.md)
 - [YAML declaration schema](yaml-declaration-schema.md)
 - [Coherent rule-set packaging](coherent-rule-set-packaging.md)

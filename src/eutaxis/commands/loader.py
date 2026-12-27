@@ -218,6 +218,9 @@ def _build_source(
     required_visibility = _parse_required_visibility(
         meta.get("required-visibility"), failure_mode=failure_mode, path=path
     )
+    model_activation_reason = _parse_model_activation_reason(
+        meta.get("model-activation-reason"), path=path
+    )
 
     scope_default = str(meta.get("scope_default", "user"))
     if scope_default not in {"user", "project"}:
@@ -243,6 +246,7 @@ def _build_source(
         invocation=invocation,
         failure_mode=failure_mode,
         required_visibility=required_visibility,
+        model_activation_reason=model_activation_reason,
         scope_default=scope_default,
         targets=targets,
         action=action,
@@ -306,6 +310,21 @@ def _parse_required_visibility(
             f"'visible' in {path}"
         )
     return None
+
+
+def _parse_model_activation_reason(raw: Any, *, path: Path) -> str | None:
+    """Return the declared model-activation reason, or ``None`` when absent.
+
+    The placement gate checks that the source is silent and that its Skill
+    admits model invocation; this parser checks only the value type.
+    """
+    if raw is None:
+        return None
+    if not isinstance(raw, str):
+        raise CommandRenderError(
+            f"'model-activation-reason' must be a string in {path}; got {raw!r}"
+        )
+    return raw
 
 
 def _parse_targets(raw: Any, *, path: Path) -> TargetsSpec:

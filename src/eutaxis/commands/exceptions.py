@@ -42,8 +42,10 @@ class FailureModeError(CommandError, SkillPlacementError):
     the model-judgment activation gate gives no visibility guarantee before the
     first irreversible action. A ``silent`` source with
     ``required-visibility: pre-invocation`` cannot ship as a ``user-invoked``
-    skill either; it routes only to the always-on body. See the
-    ``failure-mode-as-source-field`` ADR.
+    skill either; it routes only to the always-on body. A ``silent`` source
+    that declares ``model-activation-reason`` may ship as a skill that admits
+    model invocation. See the ``failure-mode-as-source-field`` and
+    ``model-activation-of-silent-sources`` ADRs.
     """
 
     exit_code = 1
