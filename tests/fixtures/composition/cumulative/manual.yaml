@@ -1,4 +1,4 @@
-_schema: eutaxis:declaration@1
+_schema: eutaxis:evaluator@1
 id: fixture/manual
 kind: evaluator
 owner: eutaxis

@@ -23,6 +23,7 @@ from .embedded_schema import (
     validate_self_contained_schema,
 )
 from .exceptions import DeclarationSchemaError, FacetRegistrySchemaError
+from .models import DeclarationKind
 from .source import (
     DocumentPath,
     SourceMap,
@@ -30,18 +31,27 @@ from .source import (
     nearest_location,
 )
 
-SCHEMA_FILENAME = "declaration.v1.schema.json"
-BASE_SCHEMA_FILENAME = "declaration.v1.base.schema.json"
+DECLARATION_SCHEMA_VERSION = 1
+LEGACY_SCHEMA_FILENAME = f"declaration.v{DECLARATION_SCHEMA_VERSION}.schema.json"
+BASE_SCHEMA_FILENAME = f"declaration.v{DECLARATION_SCHEMA_VERSION}.base.schema.json"
 FACET_SCHEMA_FILENAME = "context-facets.v1.schema.json"
 FACET_BASE_SCHEMA_FILENAME = "context-facets.v1.base.schema.json"
 
 
-def _contract_metadata(bound_filename: str) -> tuple[str, int, str]:
+@lru_cache
+def _load_schema(path: Path) -> dict[str, object]:
+    """Load and meta-validate one packaged Draft 2020-12 schema."""
+    schema = cast(dict[str, object], json.loads(path.read_text(encoding="utf-8")))
+    Draft202012Validator.check_schema(schema)
+    return schema
+
+
+def _contract_metadata(bound_path: Path) -> tuple[str, int, str]:
     """Read one logical binding and its base resource from packaged schemas."""
-    bound_path = data_path() / "schemas" / bound_filename
-    bound = json.loads(bound_path.read_text(encoding="utf-8"))
+    bound = _load_schema(bound_path)
     try:
-        logical_id = bound["properties"]["_schema"]["const"]
+        properties = cast(dict[str, dict[str, object]], bound["properties"])
+        logical_id = properties["_schema"]["const"]
     except (KeyError, TypeError) as error:
         raise RuntimeError(f"invalid bound schema metadata in {bound_path}") from error
     if not isinstance(logical_id, str):
@@ -71,7 +81,7 @@ def _contract_metadata(bound_filename: str) -> tuple[str, int, str]:
     base_resource_id = references.pop()
     base_filename = Path(base_resource_id).name
     base_path = data_path() / "schemas" / base_filename
-    base = json.loads(base_path.read_text(encoding="utf-8"))
+    base = _load_schema(base_path)
     if base.get("$id") != base_resource_id:
         raise RuntimeError(
             f"bound schema base reference {base_resource_id!r} does not match "
@@ -80,31 +90,43 @@ def _contract_metadata(bound_filename: str) -> tuple[str, int, str]:
     return logical_id, int(match.group(1)), base_resource_id
 
 
-(
-    DECLARATION_SCHEMA_ID,
-    DECLARATION_SCHEMA_VERSION,
-    DECLARATION_BASE_RESOURCE_ID,
-) = _contract_metadata(SCHEMA_FILENAME)
+def schema_path(kind: str | None = None) -> Path:
+    """Return a kind's bound schema, or the legacy contract for existing callers."""
+    if kind is None:
+        return data_path() / "compatibility" / LEGACY_SCHEMA_FILENAME
+    return (
+        data_path()
+        / "schemas"
+        / f"{DeclarationKind(kind)}.v{DECLARATION_SCHEMA_VERSION}.schema.json"
+    )
+
+
+def _declaration_bindings() -> dict[str, str]:
+    """Require each binding to use the packaged family version and base."""
+    bindings: dict[str, str] = {}
+    for kind in DeclarationKind:
+        logical_id, version, base = _contract_metadata(schema_path(kind))
+        if logical_id != f"eutaxis:{kind}@{version}":
+            raise RuntimeError(
+                f"incorrect declaration binding for {kind}: {logical_id}"
+            )
+        if (
+            version != DECLARATION_SCHEMA_VERSION
+            or base != DECLARATION_BASE_RESOURCE_ID
+        ):
+            raise RuntimeError(f"incorrect declaration family for {kind}")
+        bindings[kind] = logical_id
+    return bindings
+
+
+DECLARATION_BASE_RESOURCE_ID = cast(
+    str, _load_schema(data_path() / "schemas" / BASE_SCHEMA_FILENAME)["$id"]
+)
+DECLARATION_BINDINGS = _declaration_bindings()
+LEGACY_SCHEMA_ID = _contract_metadata(schema_path())[0]
 FACET_SCHEMA_ID, FACET_SCHEMA_VERSION, FACET_BASE_RESOURCE_ID = _contract_metadata(
-    FACET_SCHEMA_FILENAME
+    data_path() / "schemas" / FACET_SCHEMA_FILENAME
 )
-DECLARATION_KINDS = frozenset(
-    {
-        "rule-set",
-        "rule",
-        "procedure",
-        "resolution-policy",
-        "composition-manifest",
-        "evaluator",
-        "operation",
-        "decision",
-    }
-)
-
-
-def schema_path() -> Path:
-    """Return the packaged path of declaration schema version 1."""
-    return data_path() / "schemas" / SCHEMA_FILENAME
 
 
 def base_schema_path() -> Path:
@@ -122,21 +144,9 @@ def facet_base_schema_path() -> Path:
     return data_path() / "schemas" / FACET_BASE_SCHEMA_FILENAME
 
 
-@lru_cache(maxsize=1)
-def _declaration_schema() -> dict[str, object]:
-    """Load and meta-validate the private schema used by validators."""
-    schema = cast(
-        dict[str, object], json.loads(schema_path().read_text(encoding="utf-8"))
-    )
-    Draft202012Validator.check_schema(schema)
-    return schema
-
-
-def _load_schema(path: Path) -> dict[str, object]:
-    """Load and meta-validate one packaged Draft 2020-12 schema."""
-    schema = cast(dict[str, object], json.loads(path.read_text(encoding="utf-8")))
-    Draft202012Validator.check_schema(schema)
-    return schema
+def _declaration_schema(kind: str | None = None) -> dict[str, object]:
+    """Load and meta-validate the packaged binding."""
+    return _load_schema(schema_path(kind))
 
 
 @lru_cache(maxsize=1)
@@ -162,7 +172,7 @@ def _schema_registry() -> Registry[object]:
     """Return the offline resource registry shared by source validators."""
     schemas = (
         _declaration_base_schema(),
-        _declaration_schema(),
+        *(_declaration_schema(kind) for kind in DeclarationKind),
         _facet_base_schema(),
         _facet_schema(),
     )
@@ -171,15 +181,21 @@ def _schema_registry() -> Registry[object]:
     )
 
 
-def declaration_schema() -> dict[str, object]:
-    """Return an isolated copy of declaration schema version 1."""
-    return deepcopy(_declaration_schema())
+def declaration_schema(kind: str | None = None) -> dict[str, object]:
+    """Return an isolated copy of the selected declaration contract."""
+    return deepcopy(_declaration_schema(kind))
 
 
-@lru_cache(maxsize=8)
-def _validator_for_kind(kind: str) -> Draft202012Validator:
-    """Return a discriminator-specific validator retaining shared definitions."""
-    root = deepcopy(_declaration_schema())
+@lru_cache
+def _validator_for_kind(kind: str, *, legacy: bool) -> Draft202012Validator:
+    """Validate against the packaged binding selected by the source."""
+    if not legacy:
+        return Draft202012Validator(
+            _declaration_schema(kind), registry=_schema_registry()
+        )
+
+    # Preserve the old discriminator-specific diagnostics for existing sources.
+    root = _declaration_schema()
     all_of: list[dict[str, object]] = [
         {"$ref": f"{DECLARATION_BASE_RESOURCE_ID}#/$defs/{kind}"}
     ]
@@ -254,21 +270,22 @@ def validate_document(
     source_map = locations or {}
     if not isinstance(document, dict):
         _raise_schema_error(path, (), "declaration must be a mapping", source_map)
+    kind = document.get("kind")
+    if not isinstance(kind, str) or kind not in DECLARATION_BINDINGS:
+        _raise_schema_error(
+            path,
+            ("kind",),
+            f"kind must be one of {sorted(DECLARATION_BINDINGS)!r}",
+            source_map,
+        )
+    legacy = document.get("_schema") == LEGACY_SCHEMA_ID
     _require_first_schema_key(
         document,
         path=path,
         locations=source_map,
-        expected=DECLARATION_SCHEMA_ID,
+        expected=LEGACY_SCHEMA_ID if legacy else DECLARATION_BINDINGS[kind],
         facet_registry=False,
     )
-    kind = document.get("kind")
-    if not isinstance(kind, str) or kind not in DECLARATION_KINDS:
-        _raise_schema_error(
-            path,
-            ("kind",),
-            f"kind must be one of {sorted(DECLARATION_KINDS)!r}",
-            source_map,
-        )
     if kind == "rule-set":
         rules = document.get("rules")
         if isinstance(rules, list):
@@ -278,12 +295,16 @@ def validate_document(
                         rule,
                         path=path,
                         locations=source_map,
-                        expected=DECLARATION_SCHEMA_ID,
+                        expected=(
+                            LEGACY_SCHEMA_ID if legacy else DECLARATION_BINDINGS["rule"]
+                        ),
                         facet_registry=False,
                         root=("rules", index),
                     )
 
-    error = _actionable_schema_error(_validator_for_kind(kind).iter_errors(document))
+    error = _actionable_schema_error(
+        _validator_for_kind(kind, legacy=legacy).iter_errors(document)
+    )
     if error is not None:
         parts = _schema_error_parts(error, source_map)
         _raise_schema_error(

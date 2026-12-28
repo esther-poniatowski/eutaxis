@@ -1,4 +1,4 @@
-_schema: eutaxis:declaration@2
+_schema: eutaxis:rule@2
 id: eutaxis/wrong-schema-binding
 kind: rule
 owner: eutaxis

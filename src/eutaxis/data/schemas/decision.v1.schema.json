@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eutaxis.dev/schemas/decision.v1.schema.json",
+  "title": "Eutaxis decision contract version 1",
+  "type": "object",
+  "required": [
+    "_schema"
+  ],
+  "properties": {
+    "_schema": {
+      "const": "eutaxis:decision@1",
+      "x-kind": "label"
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/decision"
+    }
+  ],
+  "unevaluatedProperties": false
+}

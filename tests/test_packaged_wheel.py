@@ -11,6 +11,7 @@ from pathlib import Path
 
 from setuptools import build_meta
 
+from eutaxis.declarations import DeclarationKind
 from eutaxis.declarations.acquisition_contract import (
     PACKAGED_DECLARATION_PATHS,
     PACKAGED_FACET_PATH,
@@ -48,7 +49,8 @@ def test_built_wheel_contains_every_packaged_acquisition_resource(
         "eutaxis/data/schemas/context-facets.v1.base.schema.json",
         "eutaxis/data/schemas/context-facets.v1.schema.json",
         "eutaxis/data/schemas/declaration.v1.base.schema.json",
-        "eutaxis/data/schemas/declaration.v1.schema.json",
+        "eutaxis/data/compatibility/declaration.v1.schema.json",
+        *(f"eutaxis/data/schemas/{kind}.v1.schema.json" for kind in DeclarationKind),
         *(
             f"eutaxis/data/declarations/v1/{path}"
             for path in PACKAGED_DECLARATION_PATHS
@@ -69,8 +71,8 @@ def test_built_wheel_contains_every_packaged_acquisition_resource(
             "from eutaxis.declarations import load_declaration, load_facet_registry; "
             "from eutaxis.declarations.schema import declaration_schema; "
             "root=data_path(); "
-            "assert declaration_schema()['properties']['_schema']['const'] "
-            "== 'eutaxis:declaration@1'; "
+            "assert declaration_schema('rule')['properties']['_schema']['const'] "
+            "== 'eutaxis:rule@1'; "
             "load_facet_registry(root/'registries'/'context-facets-v1.yaml'); "
             "load_declaration(root/'declarations'/'v1'/'manual-judgment.yaml')",
         ),

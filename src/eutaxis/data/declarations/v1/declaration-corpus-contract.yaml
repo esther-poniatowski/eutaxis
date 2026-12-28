@@ -1,4 +1,4 @@
-_schema: eutaxis:declaration@1
+_schema: eutaxis:rule@1
 id: eutaxis/declaration-corpus-contract
 kind: rule
 owner: eutaxis

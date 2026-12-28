@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+from jsonschema import Draft202012Validator
+from referencing import Registry, Resource
 
 from eutaxis.declarations import (
     CompositionMechanism,
@@ -16,6 +18,7 @@ from eutaxis.declarations import (
     DecisionAssessment,
     DecisionDeclaration,
     DecisionDriver,
+    DeclarationKind,
     DeclarationSchemaError,
     DeclarationSemanticError,
     EvaluatorDeclaration,
@@ -271,30 +274,106 @@ def test_byte_owned_declaration_loader_uses_retained_source(tmp_path: Path) -> N
     assert loaded.path == path
 
 
-def test_schema_is_packaged_and_meta_validated() -> None:
-    assert schema_path().is_file()
-    schema = declaration_schema()
-    assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
-    assert schema["properties"]["_schema"]["const"] == "eutaxis:declaration@1"
-    assert isinstance(schema["oneOf"], list)
+@pytest.mark.parametrize("kind", list(DeclarationKind))
+def test_declaration_binding_matches_registry_and_loader(kind: DeclarationKind) -> None:
+    root = Path(__file__).parents[1]
+    registry = yaml.safe_load((root / "specs/schema-registry.yml").read_text())
+    binding = f"eutaxis:{kind}@1"
+    assert binding in registry["exports"]
+    assert "eutaxis:declaration@1" not in registry["schemas"]
+    assert root / registry["schemas"][binding] == schema_path(kind)
+    schema = declaration_schema(kind)
+    assert schema["properties"]["_schema"]["const"] == binding
+    assert registry["resources"][schema["$id"]] == registry["schemas"][binding]
+    base = json.loads(
+        schema_path(kind).with_name("declaration.v1.base.schema.json").read_text()
+    )
+    assert schema["allOf"] == [{"$ref": f"{base['$id']}#/$defs/{kind}"}]
+    assert "$defs" not in schema
+    resources = Registry().with_resources(
+        (uri, Resource.from_contents(json.loads((root / path).read_text())))
+        for uri, path in registry["resources"].items()
+    )
+    validator = Draft202012Validator(schema, registry=resources)
+    document = yaml.safe_load((FIXTURES / "valid" / f"{kind}.yaml").read_text())
+    validator.validate(document)
+    for other in DeclarationKind:
+        if other != kind:
+            assert not validator.is_valid({**document, "kind": other})
+            assert not validator.is_valid({**document, "_schema": f"eutaxis:{other}@1"})
+    if kind == DeclarationKind.RULE_SET:
+        member = document["rules"][0]
+        for field in ("kind", "_schema"):
+            original = member[field]
+            member[field] = "procedure" if field == "kind" else "eutaxis:procedure@1"
+            assert not validator.is_valid(document)
+            member[field] = original
+    loaded = load_declaration(FIXTURES / "valid" / f"{kind}.yaml")
+    assert loaded.kind == kind
+    assert loaded.schema_version == 1
+
+
+@pytest.mark.parametrize("kind", list(DeclarationKind))
+def test_loader_rejects_every_other_binding(
+    kind: DeclarationKind, tmp_path: Path
+) -> None:
+    for other in DeclarationKind:
+        if other == kind:
+            continue
+        path = _write_variant(
+            tmp_path,
+            f"{kind}.yaml",
+            lambda document: document.update(_schema=f"eutaxis:{other}@1"),
+        )
+        with pytest.raises(DeclarationSchemaError) as exc:
+            load_declaration(path)
+        assert exc.value.document_path == ("_schema",)
 
 
 def test_schema_accessor_returns_an_isolated_copy() -> None:
-    schema = declaration_schema()
+    schema = declaration_schema("rule")
     schema["title"] = "mutated by caller"
-    assert declaration_schema()["title"] == "Eutaxis declaration contract version 1"
+    assert declaration_schema("rule")["title"] == "Eutaxis rule contract version 1"
 
 
 def test_nested_rule_binding_uses_form_visible_composition() -> None:
-    schema = declaration_schema()
-    rule_set = schema["oneOf"][0]
-    rules = rule_set["allOf"][1]["properties"]["rules"]
-    assert rules["items"]["$ref"] == "#/$defs/bound-rule"
-    bound_rule = schema["$defs"]["bound-rule"]
-    binding = bound_rule["allOf"][1]
-    assert binding["required"] == ["_schema"]
-    assert binding["properties"]["_schema"]["const"] == "eutaxis:declaration@1"
+    schema = declaration_schema("rule-set")
+    rules = schema["properties"]["rules"]
+    assert rules["items"]["$ref"] == declaration_schema("rule")["$id"]
     assert "if" not in schema
+
+
+@pytest.mark.parametrize(
+    "field, value",
+    [
+        ("_schema", "eutaxis:procedure@1"),
+        ("_schema", "eutaxis:declaration@1"),
+        ("kind", "procedure"),
+    ],
+)
+def test_nested_rule_rejects_conflicting_binding(
+    tmp_path: Path, field: str, value: str
+) -> None:
+    document = yaml.safe_load((FIXTURES / "valid/rule-set.yaml").read_text())
+    document["rules"][0][field] = value
+    path = tmp_path / "rule-set.yaml"
+    path.write_text(yaml.safe_dump(document, sort_keys=False))
+    with pytest.raises(DeclarationSchemaError) as exc:
+        load_declaration(path)
+    assert exc.value.document_path == ("rules", 0, field)
+
+
+def test_legacy_rule_set_requires_consistent_member_bindings(tmp_path: Path) -> None:
+    document = yaml.safe_load((FIXTURES / "valid/rule-set.yaml").read_text())
+    document["_schema"] = "eutaxis:declaration@1"
+    path = tmp_path / "rule-set.yaml"
+    path.write_text(yaml.safe_dump(document, sort_keys=False))
+    with pytest.raises(DeclarationSchemaError) as exc:
+        load_declaration(path)
+    assert exc.value.document_path == ("rules", 0, "_schema")
+    document["rules"][0]["_schema"] = document["_schema"]
+    path.write_text(yaml.safe_dump(document, sort_keys=False))
+    assert load_declaration(path).kind == DeclarationKind.RULE_SET
 
 
 def test_bound_schema_requires_the_portable_contract_as_first_key(
@@ -315,7 +394,7 @@ def test_bound_schema_requires_the_portable_contract_as_first_key(
         path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
         with pytest.raises(
             DeclarationSchemaError,
-            match="_schema must be the first key and equal 'eutaxis:declaration@1'",
+            match="_schema must be the first key and equal 'eutaxis:rule@1'",
         ):
             load_declaration(path)
 
@@ -339,7 +418,7 @@ def test_embedded_rule_requires_the_portable_contract_as_first_key(
         path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
         with pytest.raises(
             DeclarationSchemaError,
-            match="_schema must be the first key and equal 'eutaxis:declaration@1'",
+            match="_schema must be the first key and equal 'eutaxis:rule@1'",
         ):
             load_declaration(path)
 
@@ -363,10 +442,10 @@ def test_every_supported_editable_property_has_a_shape_compatible_x_kind() -> No
         "alternatives",
     }
     schema_files = (
-        schema_path(),
-        schema_path().with_name("declaration.v1.base.schema.json"),
-        schema_path().with_name("context-facets.v1.schema.json"),
-        schema_path().with_name("context-facets.v1.base.schema.json"),
+        *(schema_path(kind) for kind in DeclarationKind),
+        schema_path("rule").with_name("declaration.v1.base.schema.json"),
+        schema_path("rule").with_name("context-facets.v1.schema.json"),
+        schema_path("rule").with_name("context-facets.v1.base.schema.json"),
     )
 
     excluded = {
@@ -383,6 +462,11 @@ def test_every_supported_editable_property_has_a_shape_compatible_x_kind() -> No
         schema: dict[str, object], root: dict[str, object]
     ) -> dict[str, object]:
         reference = schema.get("$ref")
+        if (
+            isinstance(reference, str)
+            and reference == declaration_schema("rule")["$id"]
+        ):
+            return declaration_schema("rule")
         if not isinstance(reference, str) or not reference.startswith("#/$defs/"):
             return schema
         target: object = root

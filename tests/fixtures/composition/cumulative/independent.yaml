@@ -1,4 +1,4 @@
-_schema: eutaxis:declaration@1
+_schema: eutaxis:rule@1
 id: fixture/a-independent
 kind: rule
 owner: eutaxis

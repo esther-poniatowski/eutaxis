@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eutaxis.dev/schemas/resolution-policy.v1.schema.json",
+  "title": "Eutaxis resolution-policy contract version 1",
+  "type": "object",
+  "required": [
+    "_schema"
+  ],
+  "properties": {
+    "_schema": {
+      "const": "eutaxis:resolution-policy@1",
+      "x-kind": "label"
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/resolution-policy"
+    }
+  ],
+  "unevaluatedProperties": false
+}

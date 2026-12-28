@@ -9,7 +9,7 @@ index: "[Architecture decisions](_index.md)"
 
 ## Status
 
-Accepted. The [bound declaration contract](../../src/eutaxis/data/schemas/declaration.v1.schema.json) and [bound context-facet contract](../../src/eutaxis/data/schemas/context-facets.v1.schema.json) govern author-editable YAML. Their base schemas define the reusable structures without binding a source document. Eutaxis 0.0.0 has not released schema 1. Therefore, this correction retains version 1 and migrates the closed repository corpus atomically.
+Accepted. The eight declaration contracts at `@1` share one [base schema](../../src/eutaxis/data/schemas/declaration.v1.base.schema.json). The [context-facet contract](../../src/eutaxis/data/schemas/context-facets.v1.schema.json) uses a separate base.
 
 ## Purpose
 
@@ -19,7 +19,9 @@ The schema must let authors state rules and procedures once, validate their sema
 
 Pure YAML is the canonical authoring format. Markdown remains available inside YAML block scalars. A tagged-Markdown hybrid is the fallback only if a representative YAML pilot demonstrates a material authoring or round-trip defect.
 
-Versioned JSON Schemas are the normative field, type, cardinality, conditional-requirement, and default contracts. Each authoring format has an unbound base schema and a bound source-document schema. The bound schema requires its logical identifier in the first `_schema` key. `_schema` selects the Eutaxis contract; JSON Schema `$id` identifies a schema resource and does not replace the source binding. Python models must pass the same valid and invalid fixture corpus and may not introduce independent defaults. This ADR fixes the architecture and required semantics, but it is not an exhaustive substitute for the schemas.
+Eutaxis uses JSON Schema to define each source contract. Each schema lists the allowed fields. For each field, the schema specifies the type, allowed values and counts. The schema states when the author must supply a field. Each field may also have a default. Bound schemas refer to the unbound base for shared constraints.
+
+The first key, `_schema`, names the Eutaxis contract. In contrast, the JSON Schema keyword `$id` identifies the schema resource. Python models must accept and reject the same fixtures as the schemas. The models must use the schema defaults.
 
 Kleisis reads its configuration `config/kleisis.yml`, which declares the schema resources of Eutaxis, and materializes `specs/schema-registry.yml`. That registry exports the declaration, context-facet, query-packet and resolution-diagnostic contracts under stable logical identifiers. The Python loader resolves the same packaged resources offline.
 
@@ -27,7 +29,7 @@ Every author-editable field with a matching Ekphrasis control carries a shape-co
 
 ## Declaration kinds
 
-The discriminated union contains eight kinds:
+Each kind below has its own identifier of the form `eutaxis:<kind>@1`. The suffix `@1` applies to the entire family.
 
 - `rule-set` groups coherent rules and supplies one discovery purpose; it is a selection container, not effective content
 - `rule` declares one addressable operative constraint
@@ -76,7 +78,11 @@ During resolution, a rule set expands to its active member rules. The rule set n
 
 ## Common envelope
 
-Every authored declaration begins with `_schema: eutaxis:declaration@1`, followed by its stable `id`, `kind`, `owner`, lifecycle status, source revision, applicability, and relations. Classification, failure mode, visibility, rationale, title, and purpose appear only where the normative schema admits them. A required per-rule `description` is excluded because it normally paraphrases the norm. A rule set or procedure may carry one `purpose` for discovery.
+The first key, `_schema`, selects the declaration form. Kleisis maps the identifier to a schema for one kind. Therefore, Ekphrasis can open the form before the author enters `kind`. Each schema refers to one entry in the base. That entry fixes `kind`, so the validator rejects a conflicting value.
+
+Each member of a rule set uses the standalone rule schema. The Python loader also reads existing `eutaxis:declaration@1` sources. In that format the set and its members must all use the legacy identifier.
+
+The common fields identify the source by `id`, `kind` and `owner`. The fields `status` and `source-revision` track the lifecycle of the source. The field `applicability` specifies when the record applies. The field `relations` links the record to other records. Each schema determines which kinds admit a title, rationale or purpose. The schema also governs how each kind specifies its class, failure mode and visibility. A rule needs no separate `description` because that field would usually repeat the norm. A rule set or procedure may carry one `purpose` for discovery.
 
 The lifecycle vocabulary has four states:
 
@@ -87,7 +93,7 @@ The lifecycle vocabulary has four states:
 
 Exact evaluator and operation contracts cannot use `superseded`. Their versioned keys express replacement without an unversioned relation. Catalog discovery retains every lifecycle state. The resolver rejects an inactive manifest, records and excludes each inactive rule-set member, and never emits inactive content.
 
-The source loader enforces first-key placement because JSON Schema validates mappings without assigning significance to key order. Nested rule-set members are independently bound and begin with the same `_schema` key. Normalized Python models retain the internal integer `schema_version`; generated catalogs, acquisition records, evaluator-fixture descriptors, evidence records, and migration baselines retain their distinct `schema-version` fields. Those internal formats do not claim to be author-editable declaration documents.
+JSON Schema ignores key order. Therefore, the loader checks the first key of each record, including each nested rule. That key must be `_schema`. Python models store the integer `schema_version`. Generated records use `schema-version`.
 
 At this intrinsic source boundary, each identifier contains one or more non-whitespace characters. The schema leaves separators uninterpreted so internal sources remain independent of acquisition. The downstream [external-source boundary](external-declaration-identity-and-acquisition.md) applies the exact namespace grammar, owner constraint, and complete reference traversal before it constructs a combined registry. A versioned evaluator or operation reference uses separate `id` and positive-integer `version` fields.
 
@@ -209,7 +215,7 @@ The resolver evaluates each norm under its fully inherited applicability and app
 The following rule set demonstrates the common envelope, inherited applicability, modal norms, and a structured evaluator reference:
 
 ```yaml
-_schema: eutaxis:declaration@1
+_schema: eutaxis:rule-set@1
 id: prose/reasoning-over-mechanics
 kind: rule-set
 owner: oikos
@@ -223,8 +229,8 @@ relations: []
 purpose: >-
   Directs agent attention to judgments that mechanical tools cannot make
 rules:
-  - id: allocate-deliberation
-    _schema: eutaxis:declaration@1
+  - _schema: eutaxis:rule@1
+    id: allocate-deliberation
     kind: rule
     owner: oikos
     status: active

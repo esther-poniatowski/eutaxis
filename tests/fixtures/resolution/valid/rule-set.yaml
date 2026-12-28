@@ -1,4 +1,4 @@
-_schema: eutaxis:declaration@1
+_schema: eutaxis:rule-set@1
 id: resolution/package
 kind: rule-set
 owner: resolution
@@ -8,7 +8,7 @@ applicability: {facet: artifact.created, operator: equals, value: true}
 relations: []
 purpose: Selects the packaged resolution rules
 rules:
-  - _schema: eutaxis:declaration@1
+  - _schema: eutaxis:rule@1
     id: resolution/base
     kind: rule
     owner: resolution

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://eutaxis.dev/schemas/rule-set.v1.schema.json",
+  "title": "Eutaxis rule-set contract version 1",
+  "type": "object",
+  "required": [
+    "_schema"
+  ],
+  "properties": {
+    "_schema": {
+      "const": "eutaxis:rule-set@1",
+      "x-kind": "label"
+    },
+    "rules": {
+      "items": {
+        "$ref": "https://eutaxis.dev/schemas/rule.v1.schema.json"
+      },
+      "x-kind": "records"
+    }
+  },
+  "allOf": [
+    {
+      "$ref": "https://eutaxis.dev/schemas/declaration.v1.base.schema.json#/$defs/rule-set"
+    }
+  ],
+  "unevaluatedProperties": false
+}

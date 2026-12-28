@@ -1,4 +1,4 @@
-_schema: eutaxis:declaration@1
+_schema: eutaxis:evaluator@1
 id: eutaxis/declaration-registry
 kind: evaluator
 owner: eutaxis
