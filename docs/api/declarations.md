@@ -236,7 +236,7 @@ Project authenticated external resolution into portable query packets.
 
 <a id="eutaxis.declarations.query_packet.QuerySelectionOutcome"></a>
 
-### *class* eutaxis.declarations.query_packet.QuerySelectionOutcome(\*values)
+### *class* eutaxis.declarations.query_packet.QuerySelectionOutcome
 
 Bases: [`StrEnum`](https://docs.python.org/3/library/enum.html#enum.StrEnum)
 
