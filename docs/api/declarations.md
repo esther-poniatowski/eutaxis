@@ -631,6 +631,12 @@ Decode the authenticated canonical bytes as strict UTF-8.
 
 Return declarations that supplied the artifact’s visible content.
 
+<a id="eutaxis.declarations.external_composition.ExternalCumulativeArtifact.fragments"></a>
+
+#### *property* fragments *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], ...]*
+
+Return ordered declaration IDs and their rendered Markdown blocks.
+
 <a id="eutaxis.declarations.external_composition.plan_external_cumulative_composition"></a>
 
 ### eutaxis.declarations.external_composition.plan_external_cumulative_composition(resolution)
@@ -726,7 +732,7 @@ Identify one resolved artifact and its ordered effective records.
 
 <a id="eutaxis.declarations.facade_report.ResolvedCumulativeSource"></a>
 
-### *class* eutaxis.declarations.facade_report.ResolvedCumulativeSource(selection, source_revisions, content, sha256, contributors=())
+### *class* eutaxis.declarations.facade_report.ResolvedCumulativeSource(selection, source_revisions, content, sha256, contributors=(), fragments=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -738,6 +744,7 @@ Bind certified inputs and selection to exact cumulative candidate bytes.
   * **content** ([*bytes*](https://docs.python.org/3/builtins/stdtypes.html#bytes))
   * **sha256** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
   * **contributors** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]*)
+  * **fragments** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]* *,*  *...* *]*)
 
 <a id="eutaxis.declarations.facade_report.ResolvedCumulativeSource.selection"></a>
 
@@ -758,6 +765,10 @@ Bind certified inputs and selection to exact cumulative candidate bytes.
 <a id="eutaxis.declarations.facade_report.ResolvedCumulativeSource.contributors"></a>
 
 #### contributors *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ()*
+
+<a id="eutaxis.declarations.facade_report.ResolvedCumulativeSource.fragments"></a>
+
+#### fragments *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)], ...]* *= ()*
 
 <a id="eutaxis.declarations.facade_report.ResolvedCumulativeSource.text"></a>
 
@@ -958,6 +969,18 @@ Close one resolved procedure over exact operations and support resources.
 
 Render authenticated structured procedure plans as bounded Agent Skills.
 
+<a id="eutaxis.declarations.structured_skill_rendering.configured_procedure_skill_source"></a>
+
+### eutaxis.declarations.structured_skill_rendering.configured_procedure_skill_source(plan, source_path)
+
+Project a procedure and its reviewed resources into configured Skill commands.
+
+* **Parameters:**
+  * **plan** ([*StructuredSkillPlan*](#eutaxis.declarations.structured_skill.StructuredSkillPlan))
+  * **source_path** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
+* **Return type:**
+  [*CommandSource*](commands.md#eutaxis.commands.models.CommandSource)
+
 <a id="eutaxis.declarations.structured_skill_rendering.render_structured_skill"></a>
 
 ### eutaxis.declarations.structured_skill_rendering.render_structured_skill(plan, adapter, \*, entrypoint_max_bytes, artifact_max_bytes)
@@ -1064,6 +1087,18 @@ Render one issued rule-set plan within final host-byte limits.
   * **artifact_max_bytes** ([*int*](https://docs.python.org/3/builtins/functions.html#int))
 * **Return type:**
   [*RenderedArtifact*](commands.md#eutaxis.commands.models.RenderedArtifact)
+
+<a id="eutaxis.declarations.structured_rule_skill_rendering.configured_rule_skill_source"></a>
+
+### eutaxis.declarations.structured_rule_skill_rendering.configured_rule_skill_source(plan, source_path)
+
+Project a rule Skill into the source shared by configured Skill commands.
+
+* **Parameters:**
+  * **plan** ([*StructuredRuleSkillPlan*](#eutaxis.declarations.structured_rule_skill.StructuredRuleSkillPlan))
+  * **source_path** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
+* **Return type:**
+  [*CommandSource*](commands.md#eutaxis.commands.models.CommandSource)
 
 <a id="module-eutaxis.declarations.catalog"></a>
 

@@ -32,31 +32,31 @@ the paths that would be removed without touching the filesystem.
 
 ### *class* eutaxis.ops.memory.MemoryWipeResult(removed=<factory>, skipped=<factory>, backup_paths=<factory>, dry_run=False)
 
-Bases: `object`
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Outcome of one wipe call.
 
 * **Parameters:**
-  * **removed** (*list* *[**Path* *]*)
-  * **skipped** (*list* *[**Path* *]*)
-  * **backup_paths** (*list* *[**Path* *]*)
-  * **dry_run** (*bool*)
+  * **removed** ([*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *[*[*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path) *]*)
+  * **skipped** ([*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *[*[*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path) *]*)
+  * **backup_paths** ([*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *[*[*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path) *]*)
+  * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool))
 
 <a id="eutaxis.ops.memory.MemoryWipeResult.removed"></a>
 
-#### removed *: list[Path]*
+#### removed *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]*
 
 <a id="eutaxis.ops.memory.MemoryWipeResult.skipped"></a>
 
-#### skipped *: list[Path]*
+#### skipped *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]*
 
 <a id="eutaxis.ops.memory.MemoryWipeResult.backup_paths"></a>
 
-#### backup_paths *: list[Path]*
+#### backup_paths *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[Path](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]*
 
 <a id="eutaxis.ops.memory.MemoryWipeResult.dry_run"></a>
 
-#### dry_run *: bool* *= False*
+#### dry_run *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
 
 <a id="eutaxis.ops.memory.clean_memory"></a>
 
@@ -65,15 +65,15 @@ Outcome of one wipe call.
 Delete agent memory directories.
 
 * **Parameters:**
-  * **agent** (*str*) – `"claude"`, `"codex"`, or `"all"`.
+  * **agent** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"claude"`, `"codex"`, or `"all"`.
   * **project_root** (*Path* *,* *optional*) – Project root used to derive the Claude project slug. Defaults to
     the current working directory.
-  * **wipe_all** (*bool*) – When true *and* `agent` includes `claude`, wipe every Claude
+  * **wipe_all** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – When true *and* `agent` includes `claude`, wipe every Claude
     project memory under `~/.claude/projects/*/memory`. Ignored
     for Codex (its memory is already user-level).
-  * **backup** (*bool*) – Copy the resolved directory to a timestamped sibling before
+  * **backup** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Copy the resolved directory to a timestamped sibling before
     deletion.
-  * **dry_run** (*bool*) – Resolve and report paths without touching the filesystem.
+  * **dry_run** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool)) – Resolve and report paths without touching the filesystem.
   * **home** (*Path* *,* *optional*) – Override `$HOME`. Injected by tests; defaults to
     `Path.home()`.
 * **Returns:**
@@ -94,9 +94,9 @@ Replaces `/` with `-` and prepends a leading dash so that
 `/Users/eresther/oikos` becomes `-Users-eresther-oikos`.
 
 * **Parameters:**
-  **project_root** (*Path*)
+  **project_root** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
 * **Return type:**
-  str
+  [str](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 <a id="module-eutaxis.ops.exceptions"></a>
 
@@ -110,7 +110,7 @@ Exceptions for shell-side operations.
 
 ### *exception* eutaxis.ops.exceptions.OpsError
 
-Bases: `Exception`
+Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exception)
 
 Base exception for operations; every one is a usage error (exit status 2).
 

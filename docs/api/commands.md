@@ -68,11 +68,9 @@ The paths of the configuration resolve against `root`, or, when it is
 absent, against the folder of the file (see
 `eutaxis.instructions.load_config`).
 
-Each `task_modules` entry names a Markdown file whose frontmatter
-must satisfy the Skill source schema (`name`, `description`,
-`regime`, `failure-mode`, and `required-visibility` when
-silent). Missing files or frontmatter raise `CommandRenderError`
-with the offending path.
+Each task module selects a Markdown file or an authenticated rule-set
+Skill. The loader retains one acquisition per manifest and lock pair
+until all its configured Skill sources have been projected.
 
 The discovery layer is recorded as `"config"` on each returned
 source.
@@ -82,6 +80,17 @@ source.
   * **root** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path) *|* *None*)
 * **Return type:**
   [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[*CommandSource*](#eutaxis.commands.models.CommandSource)]
+
+<a id="eutaxis.commands.loader.load_configured_skill_sources"></a>
+
+### eutaxis.commands.loader.load_configured_skill_sources(config)
+
+Project the Skills selected by an already loaded configuration.
+
+* **Parameters:**
+  **config** ([*InstructionConfig*](instructions.md#eutaxis.instructions.models.InstructionConfig))
+* **Return type:**
+  [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[CommandSource](#eutaxis.commands.models.CommandSource)]
 
 <a id="module-eutaxis.commands.review_evidence"></a>
 
@@ -187,6 +196,46 @@ Bases: [`CommandError`](#eutaxis.commands.exceptions.CommandError)
 
 Raised when the on-disk registry cannot be decoded as JSON.
 
+<a id="eutaxis.commands.registry.RegistrySnapshot"></a>
+
+### *class* eutaxis.commands.registry.RegistrySnapshot(content, mode)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+Retain the exact registry bytes and mode without dropping extra fields.
+
+* **Parameters:**
+  * **content** ([*bytes*](https://docs.python.org/3/builtins/stdtypes.html#bytes))
+  * **mode** ([*int*](https://docs.python.org/3/builtins/functions.html#int))
+
+<a id="eutaxis.commands.registry.RegistrySnapshot.content"></a>
+
+#### content *: [bytes](https://docs.python.org/3/builtins/stdtypes.html#bytes)*
+
+<a id="eutaxis.commands.registry.RegistrySnapshot.mode"></a>
+
+#### mode *: [int](https://docs.python.org/3/builtins/functions.html#int)*
+
+<a id="eutaxis.commands.registry.RegistrySnapshot.capture"></a>
+
+#### *classmethod* capture(path)
+
+Read a regular registry file and reject replacement during observation.
+
+* **Parameters:**
+  **path** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
+* **Return type:**
+  [*RegistrySnapshot*](#eutaxis.commands.registry.RegistrySnapshot)
+
+<a id="eutaxis.commands.registry.RegistrySnapshot.rows"></a>
+
+#### rows()
+
+Decode a fresh copy of the complete row list.
+
+* **Return type:**
+  [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [object](https://docs.python.org/3/builtins/functions.html#object)]]
+
 <a id="eutaxis.commands.registry.Registry"></a>
 
 ### *class* eutaxis.commands.registry.Registry(state_dir)
@@ -212,6 +261,15 @@ Return all install records currently on disk.
 
 * **Return type:**
   [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[*InstallRecord*](#eutaxis.commands.models.InstallRecord)]
+
+<a id="eutaxis.commands.registry.Registry.snapshot"></a>
+
+#### snapshot()
+
+Capture the required on-disk registry while the caller owns the state lock.
+
+* **Return type:**
+  [*RegistrySnapshot*](#eutaxis.commands.registry.RegistrySnapshot)
 
 <a id="eutaxis.commands.registry.Registry.upsert"></a>
 
@@ -360,6 +418,10 @@ The compiler gate from the `failure-mode-as-source-field` ADR:
   deciding which procedure applies, so it routes only to the
   always-on body.
 
+A `silent` source that declares `model-activation-reason` is exempt
+from both refusals when its invocation includes `"model"`; the
+`model-activation-of-silent-sources` ADR records the opt-in.
+
 * **Raises:**
   [**FailureModeError**](#eutaxis.commands.exceptions.FailureModeError) – On a forbidden combination, with the source path in the message.
 * **Parameters:**
@@ -378,6 +440,18 @@ Render a command source for one adapter as a multi-file artifact.
   * **adapter** (*AgentAdapter*)
   * **project_root** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
   * **home** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
+* **Return type:**
+  [*RenderedArtifact*](#eutaxis.commands.models.RenderedArtifact)
+
+<a id="eutaxis.commands.rendering.render_literal_skill"></a>
+
+### eutaxis.commands.rendering.render_literal_skill(source, adapter)
+
+Assemble a literal Skill without project or host path transformations.
+
+* **Parameters:**
+  * **source** ([*CommandSource*](#eutaxis.commands.models.CommandSource))
+  * **adapter** (*AgentAdapter*)
 * **Return type:**
   [*RenderedArtifact*](#eutaxis.commands.models.RenderedArtifact)
 
@@ -1141,6 +1215,17 @@ Serialize plans and writes across configuration manifests.
 * **Return type:**
   [*Iterator*](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[None]
 
+<a id="eutaxis.commands.synchronization.skill_state_locked"></a>
+
+### eutaxis.commands.synchronization.skill_state_locked(state_dir)
+
+Hold the complete Eutaxis Skill state lock for a coordinating caller.
+
+* **Parameters:**
+  **state_dir** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
+* **Return type:**
+  [*Iterator*](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[None]
+
 <a id="eutaxis.commands.synchronization.SkillTargetObservation"></a>
 
 ### *class* eutaxis.commands.synchronization.SkillTargetObservation(kind, digest)
@@ -1476,6 +1561,22 @@ Measure every rendered entrypoint and declared loading unit.
 * **Return type:**
   [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[*SkillBudgetMeasurement*](#eutaxis.commands.skill_budgets.SkillBudgetMeasurement), …]
 
+<a id="eutaxis.commands.skill_budgets.measure_prepared_skill_budgets"></a>
+
+### eutaxis.commands.skill_budgets.measure_prepared_skill_budgets(config, sources, publications, adapter, \*, project_root, home)
+
+Measure the same prepared sources and route manifests reported by a command.
+
+* **Parameters:**
+  * **config** ([*InstructionConfig*](instructions.md#eutaxis.instructions.models.InstructionConfig))
+  * **sources** ([*list*](https://docs.python.org/3/builtins/stdtypes.html#list) *[*[*CommandSource*](#eutaxis.commands.models.CommandSource) *]*)
+  * **publications** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[**LoadingUnitPublication* *,*  *...* *]*)
+  * **adapter** (*AgentAdapter*)
+  * **project_root** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
+  * **home** ([*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path))
+* **Return type:**
+  [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[*SkillBudgetMeasurement*](#eutaxis.commands.skill_budgets.SkillBudgetMeasurement), …]
+
 <a id="module-eutaxis.commands.models"></a>
 
 <a id="data-models"></a>
@@ -1616,11 +1717,11 @@ as the body.
 
 <a id="eutaxis.commands.models.CommandSource"></a>
 
-### *class* eutaxis.commands.models.CommandSource(name, description, invocation, failure_mode, scope_default, targets, action, body, required_visibility=None, argument_hint='', adapters=<factory>, overrides=<factory>, disclosure='inline', source_path=PosixPath('.'), body_start_line=1, sibling_skills=<factory>, layer='builtin')
+### *class* eutaxis.commands.models.CommandSource(name, description, invocation, failure_mode, scope_default, targets, action, body, required_visibility=None, model_activation_reason=None, argument_hint='', adapters=<factory>, overrides=<factory>, disclosure='inline', source_path=PosixPath('.'), body_start_line=1, sibling_skills=<factory>, layer='builtin', literal_body=False, contract_file=None, resources=(), declaration_members=())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Parsed Markdown command source.
+Configured or discovered Skill source.
 
 * **Parameters:**
   * **name** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
@@ -1632,6 +1733,7 @@ Parsed Markdown command source.
   * **action** ([*ActionSpec*](#eutaxis.commands.models.ActionSpec) *|* *None*)
   * **body** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
   * **required_visibility** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*)
+  * **model_activation_reason** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None*)
   * **argument_hint** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
   * **adapters** ([*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*AdapterPassthrough*](#eutaxis.commands.models.AdapterPassthrough) *]*)
   * **overrides** ([*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict) *]*)
@@ -1640,6 +1742,10 @@ Parsed Markdown command source.
   * **body_start_line** ([*int*](https://docs.python.org/3/builtins/functions.html#int))
   * **sibling_skills** ([*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict) *[*[*Path*](https://docs.python.org/3/library/pathlib.html#pathlib.Path) *,* [*SiblingSkill*](#eutaxis.commands.models.SiblingSkill) *]*)
   * **layer** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
+  * **literal_body** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool))
+  * **contract_file** ([*ArtifactFile*](#eutaxis.commands.models.ArtifactFile) *|* *None*)
+  * **resources** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*ArtifactFile*](#eutaxis.commands.models.ArtifactFile) *,*  *...* *]*)
+  * **declaration_members** ([*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]*)
 
 <a id="eutaxis.commands.models.CommandSource.name"></a>
 
@@ -1719,6 +1825,16 @@ rule must be visible before deciding which procedure applies;
 first irreversible action. Must be `None` for `visible`
 sources.
 
+<a id="eutaxis.commands.models.CommandSource.model_activation_reason"></a>
+
+#### model_activation_reason *: [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+Optional for `silent` sources only. A non-empty reason why the
+author accepts model-judgment activation for the source.
+Its presence admits a `silent` source in a Skill whose invocation
+includes `"model"`, whatever its `required_visibility`. See the
+[model-activation-of-silent-sources] ADR.
+
 <a id="eutaxis.commands.models.CommandSource.argument_hint"></a>
 
 #### argument_hint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
@@ -1779,6 +1895,26 @@ configuration rather than a layered directory).
 
 * **Type:**
   Discovery layer
+
+<a id="eutaxis.commands.models.CommandSource.literal_body"></a>
+
+#### literal_body *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
+
+Keep an authenticated structured projection free of Markdown source transforms.
+
+<a id="eutaxis.commands.models.CommandSource.contract_file"></a>
+
+#### contract_file *: [ArtifactFile](#eutaxis.commands.models.ArtifactFile) | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+<a id="eutaxis.commands.models.CommandSource.resources"></a>
+
+#### resources *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[ArtifactFile](#eutaxis.commands.models.ArtifactFile), ...]* *= ()*
+
+<a id="eutaxis.commands.models.CommandSource.declaration_members"></a>
+
+#### declaration_members *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]* *= ()*
+
+Root and effective declarations in a structured projection.
 
 <a id="eutaxis.commands.models.ArtifactFile"></a>
 
@@ -2022,8 +2158,10 @@ A `failure-mode: silent` source cannot ship as a `model-invoked` skill;
 the model-judgment activation gate gives no visibility guarantee before the
 first irreversible action. A `silent` source with
 `required-visibility: pre-invocation` cannot ship as a `user-invoked`
-skill either; it routes only to the always-on body. See the
-`failure-mode-as-source-field` ADR.
+skill either; it routes only to the always-on body. A `silent` source
+that declares `model-activation-reason` may ship as a skill that admits
+model invocation. See the `failure-mode-as-source-field` and
+`model-activation-of-silent-sources` ADRs.
 
 <a id="eutaxis.commands.exceptions.FailureModeError.exit_code"></a>
 

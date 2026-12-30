@@ -25,6 +25,7 @@
   * [Catalog schema](declarations.md#module-eutaxis.declarations.catalog_schema)
 * [Commands](commands.md)
   * [Loader](commands.md#module-eutaxis.commands.loader)
+  * [Independent review evidence](commands.md#module-eutaxis.commands.review_evidence)
   * [Registry](commands.md#module-eutaxis.commands.registry)
   * [Rendering](commands.md#module-eutaxis.commands.rendering)
   * [Progressive Disclosure](commands.md#module-eutaxis.commands.disclosure)
