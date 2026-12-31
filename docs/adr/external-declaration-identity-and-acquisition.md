@@ -399,7 +399,7 @@ eutaxis declarations check \
   --manifest <workspace-relative-path>
 ```
 
-The output is a log in the findings profile of Elenchos, a subset of the `sarif-2.1.0` format for interchanging static-analysis results. The log reports each defect of the corpus with its rule, its file and the JSON Pointer of the offending value. An operational failure is reported as the reason why the run failed, not as a defect. In parallel, the exit status distinguishes three outcomes:
+The output is a log in the findings profile of Elenchos, a subset of the `sarif-2.1.0` format for interchanging static-analysis results. The log reports each defect of the corpus with its rule, its file and the JSON Pointer of the offending value. An operational failure is reported as the reason why the run failed, not as a defect. The package `elenchos_profile` writes the log, so Eutaxis copies no rule of the profile. Therefore, the distribution `elenchos-profile` is a dependency of Eutaxis (amended on 2026-12-31). In parallel, the exit status distinguishes three outcomes:
 
 - `0`: the complete corpus is valid
 - `1`: the authored corpus violates its contract

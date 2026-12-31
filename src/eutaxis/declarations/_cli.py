@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
-from typing import NoReturn
+from typing import Any, NoReturn
 
 import click
 import typer
+from elenchos_profile import log_text
 
 from .._cli_options import command_path, command_root, root_option
 from ..instructions.exceptions import InstructionError
@@ -38,7 +39,7 @@ from .lock_publication import (
     _publish_candidate_bytes,
 )
 from .findings import DEFECTS, rule_of
-from .sarif import declaration_check_sarif
+from .sarif import declaration_check_log
 from .query_packet import build_external_query_packet, query_packet_json_bytes
 from .resolution_diagnostic import external_resolution_failure_json_bytes
 
@@ -87,7 +88,7 @@ def cli_check(
     if cleanup_error is not None:
         _exit_check(manifest, failures=(cleanup_error,), code=2)
 
-    _write_check_report(declaration_check_sarif(manifest=manifest))
+    _write_check_report(declaration_check_log(manifest=manifest))
 
 
 def _exit_check(
@@ -112,13 +113,17 @@ def _exit_check(
         for failure in failures
     ]
     _write_check_report(
-        declaration_check_sarif(defects, manifest=manifest, stopped=stopped)
+        declaration_check_log(defects, manifest=manifest, stopped=stopped)
     )
     raise typer.Exit(code=code) from (defects or failures)[0]
 
 
-def _write_check_report(content: bytes) -> None:
-    """Write one SARIF log, mapping every output failure to exit status 2."""
+def _write_check_report(log: dict[str, Any]) -> None:
+    """Write the canonical text of one log, mapping every output failure to exit status 2.
+
+    The text is built before the write, so that only a failure of the output maps to status 2.
+    """
+    content = log_text(log).encode("utf-8")
     try:
         _write_exact_stdout(content)
     except Exception as exc:  # pylint: disable=broad-exception-caught

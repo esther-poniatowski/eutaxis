@@ -42,6 +42,8 @@ dependencies = [
     "referencing>=0.35",
     "typer>=0.9",
     "rich>=13.0",
+    # The writer of the findings profile builds the log of `eutaxis declarations check`.
+    "elenchos-profile>=0.3,<1",
 ]
 
 [project.optional-dependencies]
@@ -50,8 +52,6 @@ dev = [
     "pytest-cov",
     "mypy",
     "types-pyyaml",
-    # The tests check the SARIF logs of `eutaxis declarations check` with `elenchos.profile`.
-    "elenchos @ git+https://github.com/esther-poniatowski/elenchos.git@3f9fad9f820a208cc9db595612c3757f8aaf586a",
 ]
 
 

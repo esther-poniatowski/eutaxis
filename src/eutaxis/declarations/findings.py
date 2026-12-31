@@ -14,6 +14,7 @@ log reports it as the reason why the run failed, never as a result.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
 
 from .exceptions import (
     AcquisitionContractError,
@@ -35,7 +36,7 @@ class Rule:
 
     id: str
     description: str
-    level: str = "error"
+    level: Literal["error", "warning", "note"] = "error"
 
 
 DECLARATION_SCHEMA = Rule(

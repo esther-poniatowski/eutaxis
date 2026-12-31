@@ -1,4 +1,7 @@
-"""Exercise SARIF output from the manifest-defined declaration corpus check."""
+"""Exercise SARIF output from the manifest-defined declaration corpus check.
+
+The package ``elenchos_profile`` checks each log against the findings profile.
+"""
 
 from __future__ import annotations
 
@@ -7,7 +10,7 @@ from pathlib import Path
 
 import pytest
 import yaml
-from elenchos.profile import violations  # type: ignore[import-untyped]
+from elenchos_profile import log_text, violations
 from typer.testing import CliRunner
 
 import eutaxis.declarations._cli as check_cli_module
@@ -18,7 +21,7 @@ from eutaxis.declarations.exceptions import (
     DeclarationSemanticError,
 )
 from eutaxis.declarations.findings import RULES, TOOL_NAME
-from eutaxis.declarations.sarif import declaration_check_sarif
+from eutaxis.declarations.sarif import declaration_check_log
 
 
 def _write_workspace(root: Path) -> str:
@@ -531,12 +534,10 @@ def test_writer_escapes_keys_and_names_the_manifest() -> None:
         document_path=("axis",),
     )
 
-    report = json.loads(
-        declaration_check_sarif(
-            (schema_error, contract_error, outside_error),
-            manifest="declarations/acquisition.yaml",
-            stopped=("stopped",),
-        )
+    report = declaration_check_log(
+        (schema_error, contract_error, outside_error),
+        manifest="declarations/acquisition.yaml",
+        stopped=("stopped",),
     )
 
     results = report["runs"][0]["results"]
@@ -568,6 +569,32 @@ def test_writer_escapes_keys_and_names_the_manifest() -> None:
         "declaration/semantic",
     ]
     assert _conformance_breaks(report) == []
+
+
+def test_check_writes_the_text_of_the_writer(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Standard output holds the canonical text of the log that the check builds."""
+    manifest = _write_workspace(tmp_path)
+    path = tmp_path / "declarations" / "repository-rule.yaml"
+    document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    del document["axis"]
+    path.write_text(yaml.safe_dump(document, sort_keys=False), encoding="utf-8")
+    built: list[dict[str, object]] = []
+
+    def recording(*args: object, **kwargs: object) -> dict[str, object]:
+        log = declaration_check_log(*args, **kwargs)  # type: ignore[arg-type]
+        built.append(log)
+        return log
+
+    monkeypatch.setattr(check_cli_module, "declaration_check_log", recording)
+
+    result = _invoke(tmp_path, manifest)
+
+    assert result.exit_code == 1
+    assert len(built) == 1
+    assert result.stdout_bytes == log_text(built[0]).encode("utf-8")
 
 
 def test_check_maps_stalled_stdout_to_exit_two(
