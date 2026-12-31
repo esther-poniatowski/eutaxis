@@ -1,4 +1,4 @@
-"""Render native shell hooks and validate responses from consumer policies."""
+"""Render native command hooks and validate responses from shell policies."""
 
 import argparse
 import json
@@ -62,10 +62,24 @@ def render_pre_tool_use(
     if not 0 < handler_timeout < timeout:
         raise ValueError("The handler timeout must be positive and below the host timeout")
     argv = [*launcher, "--handler-timeout", str(handler_timeout), "--", *handler]
-    command = {"type": "command", "command": shlex.join(argv), "timeout": timeout}
+    command = _native_command(argv, timeout)
     if block_on_failure:
         command["onFailure"] = "block"
     return {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [command]}]}}
+
+
+def render_stop_hook(host: Host, command: Sequence[str], *, timeout: int) -> dict:
+    """Render a synchronous command that the selected host can call at Stop."""
+    if host not in ("codex", "claude"):
+        raise ValueError(f"Unknown Stop hook host: {host}")
+    _validate_argv(command)
+    if type(timeout) is not int or timeout <= 0:
+        raise ValueError("Stop hook timeout must be a positive number of seconds")
+    return {"hooks": {"Stop": [{"hooks": [_native_command(command, timeout)]}]}}
+
+
+def _native_command(argv: Sequence[str], timeout: int) -> dict:
+    return {"type": "command", "command": shlex.join(argv), "timeout": timeout}
 
 
 def _validate_argv(argv: Sequence[str]) -> None:
