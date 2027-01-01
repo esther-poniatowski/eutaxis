@@ -100,13 +100,75 @@ Project the Skills selected by an already loaded configuration.
 
 Bind independent judgments to exact inputs without interpreting their merit.
 
+<a id="eutaxis.commands.review_evidence.ReviewObligation"></a>
+
+### *class* eutaxis.commands.review_evidence.ReviewObligation(expectation, origin, reference, steps, required=True, require_excerpt=False)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+A declared expectation and the draft excerpts where it must be checked.
+
+The reference quotes the source or a promise in the draft. Each step
+bounds its own evidence. A missing step has a null excerpt and cannot pass.
+Set required to False for an additional question. Its answer is recorded
+without a status. Reconcile its evidence with the required judgments at
+the same step before accepting the criterion verdict.
+Set require_excerpt for a required judgment that must cite an existing
+step even when the outcome is revise or unresolved.
+
+```pycon
+>>> item = ReviewObligation("Preserve the backup", "source", "Keep it", {"restore": "Copy it"})
+>>> item.steps["restore"]
+'Copy it'
+```
+
+* **Parameters:**
+  * **expectation** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
+  * **origin** ([*Literal*](https://docs.python.org/3/library/typing.html#typing.Literal) *[* *'source'* *,*  *'draft'* *]*)
+  * **reference** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
+  * **steps** ([*dict*](https://docs.python.org/3/builtins/stdtypes.html#dict) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *|* *None* *]*)
+  * **required** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool))
+  * **require_excerpt** ([*bool*](https://docs.python.org/3/builtins/functions.html#bool))
+
+<a id="eutaxis.commands.review_evidence.ReviewObligation.expectation"></a>
+
+#### expectation *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="eutaxis.commands.review_evidence.ReviewObligation.origin"></a>
+
+#### origin *: [Literal](https://docs.python.org/3/library/typing.html#typing.Literal)['source', 'draft']*
+
+<a id="eutaxis.commands.review_evidence.ReviewObligation.reference"></a>
+
+#### reference *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)*
+
+<a id="eutaxis.commands.review_evidence.ReviewObligation.steps"></a>
+
+#### steps *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)]*
+
+<a id="eutaxis.commands.review_evidence.ReviewObligation.required"></a>
+
+#### required *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= True*
+
+<a id="eutaxis.commands.review_evidence.ReviewObligation.require_excerpt"></a>
+
+#### require_excerpt *: [bool](https://docs.python.org/3/builtins/functions.html#bool)* *= False*
+
 <a id="eutaxis.commands.review_evidence.ReviewTarget"></a>
 
-### *class* eutaxis.commands.review_evidence.ReviewTarget(author, source, task, draft, criteria)
+### *class* eutaxis.commands.review_evidence.ReviewTarget(author, source, task, draft, criteria, passages=None, obligations=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The trusted inputs to one review, independent of host and domain.
+
+A criterion can require named draft passages in document order. The
+reviewer supplies a mapping of names to literal excerpts for that
+criterion. A missing passage can be null only for a non-passing check.
+Other criteria retain the single-quotation format. Optional obligations
+require a trace keyed by obligation and step. Each traced criterion must
+have a required obligation. Each additional answer must reconcile its
+evidence with every required judgment for that step.
 
 * **Parameters:**
   * **author** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
@@ -114,6 +176,8 @@ The trusted inputs to one review, independent of host and domain.
   * **task** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
   * **draft** ([*str*](https://docs.python.org/3/builtins/stdtypes.html#str))
   * **criteria** ([*Mapping*](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *]*)
+  * **passages** ([*Mapping*](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*tuple*](https://docs.python.org/3/builtins/stdtypes.html#tuple) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,*  *...* *]* *]*  *|* *None*)
+  * **obligations** ([*Mapping*](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*Mapping*](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping) *[*[*str*](https://docs.python.org/3/builtins/stdtypes.html#str) *,* [*ReviewObligation*](#eutaxis.commands.review_evidence.ReviewObligation) *]* *]*  *|* *None*)
 
 <a id="eutaxis.commands.review_evidence.ReviewTarget.author"></a>
 
@@ -134,6 +198,23 @@ The trusted inputs to one review, independent of host and domain.
 <a id="eutaxis.commands.review_evidence.ReviewTarget.criteria"></a>
 
 #### criteria *: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]*
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.passages"></a>
+
+#### passages *: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), ...]] | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.obligations"></a>
+
+#### obligations *: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [ReviewObligation](#eutaxis.commands.review_evidence.ReviewObligation)]] | [None](https://docs.python.org/3/builtins/constants.html#None)* *= None*
+
+<a id="eutaxis.commands.review_evidence.ReviewTarget.obligation_inputs"></a>
+
+#### obligation_inputs()
+
+Validate and serialize the required evidence independently of the reviewer.
+
+* **Return type:**
+  [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
 <a id="eutaxis.commands.review_evidence.ReviewTarget.binding"></a>
 
