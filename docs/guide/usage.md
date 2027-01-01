@@ -29,7 +29,7 @@ The fastest path is the project scaffolder:
 eutaxis init --template codex-project
 ```
 
-Three items are written by the command: a starter configuration file `eutaxis.yml`, an `AGENTS.md` placeholder, and a `docs/instructions/` tree. Two templates are available; see [Project scaffolding](project-scaffolding.md) for the difference between them.
+Three items are written by the command from the default template: a starter configuration file `eutaxis.yml`, an `AGENTS.md` placeholder, and a `docs/instructions/` tree. Three templates are available; see [Project scaffolding](project-scaffolding.md) for the differences between them.
 
 A configuration may also be written by hand, as `eutaxis.yml` at the project root, in its subfolder `.config/`, or in its subfolder `config/`. The format of the configuration file is declared in the first key `_schema`, as stated in the section on the [format identifier](configuration.md#format-identifier). Two shared sources and one cumulative-file target are declared in the minimal configuration below:
 
@@ -82,7 +82,7 @@ One planned state is reported for every target. Pass the apply flag only after r
 eutaxis skills sync --apply
 ```
 
-In apply mode, one directory is created for each rule set, under the user-level Skill root of every registered agent. When the command is run again, identical files are produced. After a successful run, the names managed by this configuration are recorded. A retired name can be removed from that record by a later run only while its directory retains an Eutaxis ownership marker. Each name claimed by another configuration is protected by the record of that configuration. Therefore, another configuration's Skills and every unmarked directory remain unchanged. The concrete paths are listed in the [agent table](../../README.md).
+In apply mode, one directory is created for each rule set, under the user-level Skill root of every registered agent. When the command is run again, identical files are produced. After a successful run, the names managed by this configuration are recorded. The directory of a retired name can be removed by a later run only while that directory retains an Eutaxis ownership marker. Each name claimed by another configuration is protected from removal by the record of that configuration. Every unmarked directory remains unchanged. The concrete paths are listed in the [agent table](../../README.md).
 
 ## Author always-on globals
 
@@ -145,7 +145,7 @@ All enabled outputs are generated. To restrict generation to one agent:
 eutaxis generate --agent codex
 ```
 
-To skip an output without removing it from the configuration, set `enabled: false` on the agent entry. The generator prints a notice and proceeds with the remaining outputs.
+To skip an output without removing it from the configuration, set `enabled: false` on the agent entry. The remaining outputs are still generated.
 
 ### Section extraction from a broader source
 
@@ -186,7 +186,7 @@ The pointer section is then omitted from the cumulative file, and the same Skill
 
 ## Author on-demand rule sets as Skills
 
-To compile a task module as a Skill, give its source file the source-schema frontmatter. Then run a Skill install or sync command.
+To compile a task module as a Skill, give its source file the source-schema frontmatter. Then run `eutaxis skills install <name>` or `eutaxis skills sync --apply`.
 
 ### Required source-schema frontmatter
 
@@ -236,7 +236,7 @@ disclosure: progressive
 ---
 ```
 
-To replace the installed Skill with the [split layout](concepts.md), run either Skill command. When a rule disappears from the source, its rule file is removed by the following run. Before that run, the obsolete file is reported by `eutaxis skills diff`.
+To replace the installed Skill with the [split layout](concepts.md), run `eutaxis skills install <name>` or `eutaxis skills sync --apply`. When a rule disappears from the source, its rule file is removed by the following run. Before that run, the obsolete file is reported by `eutaxis skills diff`.
 
 ### Detect drift
 
@@ -252,7 +252,7 @@ Each rendered Skill artifact is compared against its installed directory, and an
 eutaxis skills uninstall <name> --agent claude
 ```
 
-A directory without the dual ownership marker of Eutaxis is not removed by the command.
+A directory without the dual ownership marker of Eutaxis is removed only under the force option `--force`.
 
 ## Read one rule
 
@@ -269,7 +269,7 @@ To list every label with its first ✓ line, run the command `eutaxis rule list`
 
 ## Verify and maintain
 
-The recurring maintenance loop is covered by four checks and one synchronization command.
+The recurring maintenance loop is covered by three checks and one inspection command.
 
 ### Detect cumulative-file drift
 
@@ -278,7 +278,7 @@ eutaxis check
 eutaxis check --diff
 ```
 
-The status `OK` or `OUTDATED` is reported per agent by the first form, which exits with code `1` when any output differs from the rendered content. To print a unified diff for each `OUTDATED` output, pass the flag `--diff`.
+The status `OK` or `OUTDATED` is reported per agent by the first form, which exits with code `1` when any output differs from the rendered content or exceeds its budget. To print a unified diff for each `OUTDATED` output, pass the flag `--diff`.
 
 ### Detect Skill-artifact drift
 
@@ -294,7 +294,7 @@ Drift is detected as by `check`, for Skill directories instead of cumulative fil
 eutaxis scan
 ```
 
-The Markdown files registered in the configuration are compared against the files present in the directories walked by the command. Three groups are reported: registered-and-present, unregistered-and-present, and registered-but-missing. The command exits with code `1` when either of the latter two groups is non-empty.
+The Markdown files registered in the configuration are compared against the files present in the directories walked by the command. Three groups are reported: registered-and-present, unregistered-and-present, and registered-but-missing. The command exits with code `1` when either of the latter two groups is non-empty, or when a discovered file has malformed frontmatter.
 
 Instruction files whose frontmatter declares `enabled: false` are skipped in the unregistered-present report. A draft file can thus stay unregistered without being reported.
 
@@ -349,9 +349,9 @@ The `eutaxis commands` subsystem covers built-in skills whose body is authored a
 
 ```sh
 eutaxis commands install clean-memory
-eutaxis ops clean-memory
+eutaxis ops clean-memory --agent claude
 ```
 
 With the first form, the skill is installed into the user-scope skill directory of every registered agent, and registered. With the second form, the underlying operation is run directly; the same operation is invoked by the action of the installed skill.
 
-The commands subsystem is distinct from the config-driven `skills` subcommand: the sources of `commands` are discovered in layered directories (built-in, user, project) under `~/.eutaxis/commands/`; the sources of `skills` are discovered in the `task_modules` list of an instruction-assembly configuration.
+The commands subsystem is distinct from the config-driven `skills` subcommand: the sources of `commands` are discovered in three layers, namely the built-in commands of the package, `~/.eutaxis/commands/` and `<project>/.eutaxis/commands/`; the sources of `skills` are discovered in the `task_modules` list of an instruction-assembly configuration.

@@ -42,7 +42,7 @@ config = load_config(
 )
 ```
 
-On the command line, the root and the configuration file are located through [Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). Both are returned by `discover_configuration(root=None, config=None)`. For a command that reads no configuration file, the root alone is returned by `discover_root(root=None)`. `ConfigurationError` is raised by both functions when the request is rejected by Hodegos. The convention of Eutaxis is declared to Hodegos by `TOOL`. The rules are described in [Root and configuration file](cli-reference.md#root-and-configuration-file).
+On the command line, the root and the configuration file are located through [Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). Both are returned by `discover_configuration(root=None, config=None)`. For a command that reads no configuration file, the root alone is returned by `discover_root(root=None)`. `ConfigurationError` is raised by both functions when the request is rejected by Hodegos, and by `discover_configuration` when no configuration file is found. The convention of Eutaxis is declared to Hodegos by `TOOL`. The rules are described in [Root and configuration file](cli-reference.md#root-and-configuration-file).
 
 ```python
 from eutaxis.instructions import discover_configuration, load_config
@@ -132,5 +132,6 @@ All instruction assembly errors inherit from `InstructionError`.
 | `BudgetExceededError` | A generated target exceeds its byte budget. |
 | `InstructionChainBudgetExceededError` | A cumulative instruction chain exceeds its byte budget. |
 | `RejectedLabelError` | A label line violates the label grammar under `strict_rule_labels`. |
+| `DeclarationResolutionError` | A structured declaration source cannot be resolved. |
 
-Each error carries the exit status of the CLI in its attribute `exit_code`: `2` for `ConfigurationError` and `SourceNotFoundError`, and `1` for the three validation errors.
+Each error carries the exit status of the CLI in its attribute `exit_code`: `2` for `ConfigurationError` and `SourceNotFoundError`, `1` for the three validation errors, and `1` or `2` for `DeclarationResolutionError`, depending on the cause.

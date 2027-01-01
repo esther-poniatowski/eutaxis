@@ -34,7 +34,7 @@ Coding-assistant agents read their guidance from on-disk files specific to each 
 - **Single source of truth.** Each unit is authored once in the canonical format selected for its route. Its places of use are declared in the configuration and the manifests; each change is propagated by the tool.
 - **Agent-neutral authoring.** Modules describe what the agent must do; the per-agent translation (file path, frontmatter, marker conventions) is handled by adapters.
 - **Two activation regimes.** Always-on rules compile into the cumulative instruction file loaded by each agent on every turn; on-demand rule sets compile into native Agent Skill artifacts loaded only when their description matches the active task.
-- **Drift detection.** Configuration, sources, and on-disk targets are kept in sync by explicit drift checks usable in CI.
+- **Drift detection.** Drift between configuration, sources, and on-disk targets is detected by explicit checks usable in CI.
 - **Extensible to new agents.** Support for a new agent reduces to a single adapter registration; the authoring surface does not change.
 
 ### Supported agents
@@ -71,7 +71,7 @@ The checked features are currently shipped. The unchecked features remain planne
 
 ## Quick Start
 
-A project's instruction layout is declared in the configuration file `eutaxis.yml`, at the project root, in its subfolder `.config/`, or in its subfolder `config/`, as stated in the [specification of Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). The format of the file is declared in the first key `_schema`. Two shared Markdown sources and one cumulative-file target are listed in the configuration below:
+A project's instruction layout is declared in the configuration file `eutaxis.yml`, at the project root, in its subfolder `.config/`, or in its subfolder `config/`, as stated in the [specification of Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). The format of the file must be declared in the key `_schema`, which should come first. Two shared Markdown sources and one cumulative-file target are listed in the configuration below:
 
 ```yaml
 # eutaxis.yml

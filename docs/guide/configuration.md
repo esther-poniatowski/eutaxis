@@ -24,7 +24,7 @@ strict_rule_labels:              # default false; set true to fail generate and 
 agents:                          # cumulative-file targets
 ```
 
-The key `_schema` is required, and every other key is optional. An empty `common_sources` list (or omitted key) means no shared content. An empty `agents` list produces no output. Absolute target paths and paths beginning with `~` can target files outside the root, such as `~/.codex/AGENTS.md`.
+The key `_schema` is required, and every other key is optional. An empty `common_sources` list (or omitted key) means no shared content. With an empty `agents` list, no cumulative file is produced. Absolute target paths and paths beginning with `~` can target files outside the root, such as `~/.codex/AGENTS.md`.
 
 The cumulative-file surface (`eutaxis generate`) is fed by the list `common_sources`. The on-demand Skill surface (`eutaxis skills install`) is fed by the list `task_modules`. The two lists are independent. See [Concepts: two compilation surfaces](concepts.md) for the mental model.
 
@@ -103,7 +103,7 @@ task_modules:
 | `rule_index_source` | source entry | no | Source used for this module's standalone rule-index row. Defaults to `path`. |
 | `skill_source` | declaration source entry | no | Authenticated rule-set source for the installed Skill and its loading units. Defaults to `path`. |
 
-Markdown Skill sources require `invocation` and `failure-mode` in their frontmatter. Silent sources also require `required-visibility`. A silent source may declare `model-activation-reason` to ship in a Skill whose `invocation` includes `model`. These fields are checked by the compiler against the [source schema](concepts.md).
+Markdown Skill sources require `name`, `description`, `invocation` and `failure-mode` in their frontmatter. Silent sources also require `required-visibility`. A silent source may declare `model-activation-reason` to ship in a Skill whose `invocation` includes `model`. These fields are checked by the compiler against the [source schema](concepts.md).
 
 The optional field `rule_index_source` accepts the same Markdown or declaration source grammar as the `common_sources` list. When this field holds a declaration source, its `module` must equal the task module `id`. In the example, the Markdown file remains the Skill source, while the index labels of the module are supplied by an authenticated manifest:
 
@@ -149,7 +149,7 @@ Each `task_modules` entry is listed in a pointer section of the default cumulati
 
 ## Skill loading budgets ^skill-loading-budgets
 
-The size of each rendered `SKILL.md` is limited by the configuration key `skill_entrypoint_max_bytes`. The exact entrypoints and rule files for one task are listed in a declared loading unit:
+The size of each rendered `SKILL.md` is checked by the command `eutaxis skills budget` against the configuration key `skill_entrypoint_max_bytes`. The exact entrypoints and rule files for one task are listed in a declared loading unit:
 
 ```yaml
 skill_entrypoint_max_bytes: 16384
@@ -174,7 +174,7 @@ skill_loading_units:
 
 Each `module` must match a task-module `id`. Each loading-unit `name` must match the lowercase slug grammar `[a-z][a-z0-9]*(-[a-z0-9]+)*`. Names must also be unique after case folding. For each member Skill, files in `rules/` are selected by the optional list `rules`. The field `include_entrypoint` defaults to `true`. Set it to `false` only when a dependency selects a rule file directly. Such a dependency does not activate the Skill. Other declared loading units can be composed through the optional list `includes`. Files shared by several included units are deduplicated, and composition cycles are rejected.
 
-To publish a generated route manifest inside a Skill, name the task module of that Skill in the optional field `publish_to`. A published unit must include that owner's entrypoint. One route index is added to the owner entrypoint, and the route and included batch manifests are placed under `routes/`. The generated files link to the exact installed Skill files for the selected adapter. They are covered by the hash and the budget of the owner, and managed by the drift and sync commands. When a loading unit is published, no additional native Skill entry is created.
+To publish a generated route manifest inside a Skill, name the task module of that Skill in the optional field `publish_to`. A published unit must include that owner's entrypoint. One route index is added to the owner entrypoint, and the route and included batch manifests are placed under `routes/`. The generated files link to the exact installed Skill files for the selected adapter. They are covered by the hash of the owner and by the budget of the loading unit, and managed by the drift and sync commands. When a loading unit is published, no additional native Skill entry is created.
 
 To require that selected routes be published to named owners, a consumer can declare the optional key `required_loading_routes`:
 
@@ -186,7 +186,7 @@ required_loading_routes:
 
 Each entry has two parts: a loading-unit name and its required owner. The configuration is rejected when the unit is absent, unpublished, or published to another owner. For every adapter selected by a command, the required owner must also target that adapter. An incompatible adapter is reported before any Skill is written. For an adapter that excludes the owner, an ordinary published route that is not required is still skipped. No route is generated by the key `required_loading_routes`. Instead, the owner is selected, and the route generated, through the field `publish_to`. Thus, a consumer can require a delivery path without changing the graph that produces it.
 
-Use small loading units for tool-read batches and composite loading units for complete task routes. A batch limit prevents one tool response from truncating. A route limit constrains the full context activated by the task. Every entrypoint, batch, and route is reported by the command `eutaxis skills budget -c <config> --agent <adapter>`. For a published route, the reported byte total includes its generated manifests. When several owners publish one batch, the batch limit covers the largest owner-specific manifest. Every owner variant is reported by the loading-unit diagnostic. The command `eutaxis skills budget` fails when bytes cross a declared limit or a named rule is absent from the rendered Skill.
+Use small loading units for tool-read batches and composite loading units for complete task routes. A batch limit prevents one tool response from truncating. A route limit constrains the full context activated by the task. Every entrypoint, batch, and route available to the adapter is reported by the command `eutaxis skills budget -c <config> --agent <adapter>`. For a published route, the reported byte total includes its generated manifests. When several owners publish one batch, the batch limit covers the largest owner-specific manifest. Every owner variant is reported by the loading-unit diagnostic. The command `eutaxis skills budget` fails when bytes cross a declared limit or a named rule is absent from the rendered Skill.
 
 ## Cumulative instruction chains
 
@@ -201,7 +201,7 @@ instruction_chains:
     max_bytes: 106496
 ```
 
-The `agent` value names an entry in `agents`. Relative source paths resolve against `root`. The measured chain includes the generated target, every project source, and the two newline bytes inserted before each project source. Every applicable chain is checked by `eutaxis generate` before any target is written. The generated-target budget and each cumulative-chain budget are printed separately by `eutaxis check`. Both commands fail if a project source is missing or a chain exceeds its limit.
+The `agent` value names an entry in `agents`. Relative source paths resolve against `root`. The measured chain includes the generated target, every project source, and the two newline bytes inserted before each project source. Every applicable chain is checked by `eutaxis generate` before any target is written. The generated-target budget and each cumulative-chain budget are printed separately by `eutaxis check`. Both commands fail if a project source is missing, or if a chain exceeds its limit without the option `--ignore-budget`.
 
 ## Agent definitions
 

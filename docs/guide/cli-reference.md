@@ -27,17 +27,19 @@ The places of a folder are the file `eutaxis.yml` in the folder, in its subfolde
 
 Through the ancestor search of step 3, a command can run from any subfolder of a project. In editors and continuous integration, the root can be set by the environment variable without a change of command.
 
-The configuration file is named `eutaxis.yml`. Without the configuration option `--config` (`-c`), `eutaxis.yml` is read at the one place of the root that holds it. When two places hold one, the command stops with an error that names both files. When no place holds one, the command stops with an error that names the places: every source and every output is declared in the configuration file, so Eutaxis has no built-in defaults. Two places holding `eutaxis.yml` are a configuration error for every command that resolves a root, including the commands that read no configuration file, such as `init`.
+The configuration file is named `eutaxis.yml`. Without the configuration option `--config` (`-c`), `eutaxis.yml` is read at the one place of the root that holds it. When two places hold one, the command stops with an error that names both files. When no place holds one, the command stops with an error that names the places: every source and every output is declared in the configuration file, so Eutaxis has no built-in defaults. Without the option `--config`, two places holding `eutaxis.yml` are a configuration error for every command that resolves a root, including the commands that read no configuration file, such as `init`.
 
 A path given on the command line, including the value of `--config`, is relative to the current folder. A path written in the configuration file is relative to the root, so the file can move between the places of the root without an edit. A configuration file that declares the retired key `root` is a configuration error. A configuration file whose key `_schema` is absent or unsupported is a configuration error too, and the message names the current value; see [Configuration: format identifier](configuration.md#format-identifier).
 
 ## Exit statuses
 
-Every command exits with one of three statuses:
+Three exit statuses are shared by the commands:
 
 - `0` -- the command succeeded, and its check, if any, found no problem;
 - `1` -- a check or a validation found a problem: an outdated output, a drifted artifact, an exceeded budget, a rejected label under `strict_rule_labels`, or a source rejected by the [failure-mode gate](../adr/failure-mode-as-source-field.md);
-- `2` -- a usage or configuration error prevented the command from running as asked: an unknown option or name, an invalid or missing configuration file, a configuration file without the identifier `eutaxis:configuration@2`, a declared source that is missing or malformed, a corrupted state file, a file that may be replaced only under `--force`, or a missing confirmation.
+- `2` -- a usage or configuration error prevented the command from running as asked: an unknown option or name, an invalid or missing configuration file, a configuration file without a supported identifier in its key `_schema`, a declared source that is missing or malformed, a corrupted state file, a file that may be replaced only under `--force`, or a missing confirmation.
+
+Status `3` is added by two groups of commands. For the commands `skills` and `commands`, it reports an operational failure without a more specific status, such as an unreadable file. For the command `declarations explain`, its meaning is given in the section of that command. A declined confirmation of `ops clean-memory` exits with status `1`.
 
 ## Files and confirmations
 
@@ -76,7 +78,7 @@ eutaxis generate [-c <config-file>] [--root <folder>]
 | `--plan` | | `false` | With `--dry-run`, report structured selections, cumulative-file drift and budgets. |
 | `--ignore-budget` | | `false` | Skip generated-target and cumulative-chain budget failures. |
 
-One output file is written per enabled agent, from the sources declared in the configuration file, whose paths all resolve against the root. See [Configuration](configuration.md) for the full schema.
+One output file is written per enabled agent and, without an agent filter, the standalone rule index when one is configured, from the sources declared in the configuration file, whose paths all resolve against the root. See [Configuration](configuration.md) for the full schema.
 
 The planned state of each target is reported by the command `eutaxis generate --dry-run --plan`. For a changed target, the added and removed line counts are reported, and the complete generated file is not printed. The report also gives every generated-target and cumulative-chain byte budget. For each declaration source used by a selected output, the report first gives the module, composition manifest, artifact mechanism, scope, target, candidate digest and ordered final-effective record identifiers. The target plan is produced from the same candidate bytes. The last line is `[COMMAND  ] complete`; when a plan fails, `[COMMAND  ] failed` is written to standard error, and no certified selection is reported for the failed resolution.
 
@@ -160,9 +162,9 @@ Each task module supplies a Markdown source or an authenticated rule-set Skill. 
 ```sh
 eutaxis skills list [-c <config-file>] [--root <folder>]
 eutaxis skills show <name> [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent claude|codex]
-eutaxis skills install <name|all> [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent <agent>] [--scope user|project]
-eutaxis skills uninstall <name> [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent <agent>] [--scope user|project]
-eutaxis skills diff [<name>] [-c <config-file>] [--root <folder>] [--target-project <folder>]
+eutaxis skills install <name|all> [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent <agent>] [--scope user|project] [--force]
+eutaxis skills uninstall <name> [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent <agent>] [--scope user|project] [--force]
+eutaxis skills diff [<name>] [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent <agent>] [--scope user|project]
 eutaxis skills sync [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent <agent>] [--scope user|project] [--apply]
 eutaxis skills budget [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent claude|codex]
 eutaxis skills loading-unit list [-c <config-file>] [--root <folder>] [--target-project <folder>] [--agent claude|codex]
@@ -189,19 +191,19 @@ A source whose frontmatter declares `disclosure: progressive` compiles to a [spl
 
 Support files are generated inside the owner Skill through the field `publish_to`. The published route manifests are linked from the owner entrypoint. Each route manifest then links its ordered batch manifests and the deduplicated file closure. The selected content files are covered by the closure digest, after the generated ownership-marker values are removed. The generated index and manifests are covered by a separate owner-artifact hash.
 
-The relative links of each emitted file are rewritten by the compiler, as described in [Links between modules](concepts.md#links-between-modules). Each relative link whose target does not exist is reported on standard error by the commands `show`, `install` and `diff`, with the source file and the line of the link.
+The relative links of each emitted file are rewritten by the compiler, as described in [Links between modules](concepts.md#links-between-modules). Each relative link whose target does not exist is reported on standard error, with its source file and its line, by the commands `show`, `install`, `diff` and `sync`.
 
 Without the option `--apply`, the command `sync` only previews its plan. During preview, every configured artifact is rendered, and populated targets that lack an Eutaxis ownership marker are rejected.
 
 With `--apply`, the plan is applied under these rules:
 
 - every configured Skill is installed first;
-- every name recorded by another configuration is protected;
+- every name recorded by another configuration is protected from removal;
 - a marked artifact is removed only when its name was contained in the preceding record of this configuration;
 - the resulting set is recorded for the configuration, adapter, and deployment target after all writes and removals succeed;
 - every unmarked directory is left unchanged.
 
-The configuration record is written by the first successful sync. For project scope, the resolved target project is recorded. Therefore, one configuration can manage each project independently. The configuration record does not include artifacts installed by other configurations. When the install registry or the sync manifest is corrupted, the plan is blocked before any write. The Skill directories, install registry and sync manifest form one failure-atomic set. If any write fails, every directory and the two state files are restored. Correct the cause and run the same command again.
+The configuration record is written by each successful run of `sync --apply`. For project scope, the resolved target project is recorded. Therefore, one configuration can manage each project independently. The configuration record does not include artifacts installed by other configurations. When the install registry or the sync manifest is corrupted, the plan is blocked before any write. The Skill directories, install registry and sync manifest form one failure-atomic set. If any write fails, every directory and the two state files are restored. Correct the cause and run the same command again.
 
 Exit statuses of `diff`:
 
@@ -237,7 +239,7 @@ eutaxis rule list [--module <name> | --loading-unit <name>] [--skills-dir <dir> 
 |--------|-------|---------|-------------|
 | `--part` | `-p` | whole rule | Key of the part to print, from the part keys listed below. |
 | `--module` | `-m` | all modules | Module or Skill that holds the rule. Required when several modules define the label. |
-| `--loading-unit` | | none | Loading unit whose rules are listed. The rules of each task are read from `rule_index_source` when set and from `path` otherwise. Requires `--config` and cannot be combined with another source or module filter. |
+| `--loading-unit` | | none | Loading unit whose rules are listed. The rules of each task are read from `rule_index_source` when set and from `path` otherwise. Requires `--config` or `--root` and cannot be combined with another source or module filter. |
 | `--config` | `-c` | none | Configuration file whose modules are read: `common_sources`, agent `sources` and `task_modules`. Structured sources are resolved through their authenticated acquisition lock. When a Markdown entry limits its scope, only admitted rules enter the catalog. |
 | `--root` | `-r` | [resolved root](#root-and-configuration-file) with `--config` | Folder below which the configuration file is looked up and against which its paths resolve. When only this option is given, the authored modules of that configuration file are read. |
 | `--skills-dir` | | none | Directory whose eutaxis-owned Skills are read. |
@@ -254,7 +256,7 @@ The part keys select the statements, the lead or the fields of a rule:
 
 The default source is the deployed Skills, so the query can run from any working directory. Always-on modules compile into the cumulative instruction file, so their rules are absent from the Skills and must be read with `--config` or `--root`.
 
-To print the exception clause of one Markdown rule, run this command:
+To print the exception clause of one rule, run this command:
 
 ```sh
 eutaxis rule show warnings-have-a-zero-baseline --part exception --root .
@@ -306,7 +308,7 @@ eutaxis declarations explain \
 Four outcomes are distinguished by the output and the exit status:
 
 - `0` -- a query packet is written, and its completion field is `complete`.
-- `1` -- a distinct diagnostic is written, and its completion field is `failed`. The diagnostic contains the failure code, portable source coordinates and every resolver event produced before the failure.
+- `1` -- the declarations are invalid or cannot be resolved. When the resolution itself fails, a distinct diagnostic is written, and its completion field is `failed`; for any other defect, only a message on standard error is written. The diagnostic contains the failure code, portable source coordinates and every resolver event produced before the failure.
 - `2` -- the command input is invalid.
 - `3` -- the acquisition boundary is unavailable, the authority is invalidated, or the cleanup or the output failed.
 

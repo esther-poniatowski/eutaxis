@@ -68,7 +68,7 @@ Rule blocks serve two surfaces: the [rule query](cli-reference.md#rule) and the 
 
 ## Configuration shape
 
-The configuration declares its format in the key `_schema`, and carries three top-level lists, each tied to one role:
+The configuration declares its format in the key `_schema`, and carries three main top-level lists, each tied to one role:
 
 ```yaml
 _schema: eutaxis:configuration@2
@@ -79,7 +79,7 @@ agents:        [ ... ]     # one entry per cumulative-file target
 
 - **`_schema`** names the format of the file. Version 2 is current; version 1 is still read for legacy Markdown-only configurations (see [Configuration: format identifier](configuration.md#format-identifier)).
 - **`common_sources`** lists Markdown or structured declaration sources included in every cumulative-file output. Source entries follow the schema above.
-- **`task_modules`** lists Markdown source modules eligible for compilation as Skill artifacts. Each entry names the source file and declares enough metadata for the Skill compiler to resolve it.
+- **`task_modules`** lists the source modules eligible for compilation as Skill artifacts. Each entry names the source file and declares enough metadata for the Skill compiler to resolve it.
 - **`agents`** lists the cumulative-file targets. Each agent entry declares its output path, optional header and footer, and optional per-agent extra sources.
 
 Both compilation surfaces are used in the configuration below, where the cumulative file is fed by `common_sources` and the Skill compiler by `task_modules`:
@@ -110,7 +110,7 @@ To write the two cumulative files of this configuration, run `eutaxis generate`.
 
 ## Source schema for task_modules
 
-Every Markdown file listed under `task_modules` must declare four frontmatter fields. No Skill is emitted from a file that omits any required field; the failure is loud, not silent.
+Every Markdown file compiled from `task_modules` must declare four frontmatter fields. No Skill is emitted from a file that omits any required field; the failure is loud, not silent.
 
 | Field | Required | Allowed values | Role |
 | --- | --- | --- | --- |
@@ -166,32 +166,32 @@ Each emitted file is covered by the ownership marker. Consequently, a rule file 
 
 ### Links between modules
 
-A source module can link to sibling modules and to other files by relative Markdown links. Each compiled Skill is installed in its own directory. Therefore, each relative link of `SKILL.md` and of each rule file is rewritten by the compiler:
+A source module can link to sibling modules and to other files by relative Markdown links. Each compiled Skill is installed in its own directory. Therefore, each relative link of `SKILL.md` and of each rule file is resolved by the compiler:
 
-- when the target is the source of another Skill of the same configuration, the link points to the `SKILL.md` of that Skill, relative to the emitting file;
+- when the target is the source of another Skill of the same configuration, the link points to the `SKILL.md` of that Skill, relative to the emitting file, provided that the Skill is installed for the same adapter; otherwise, the link takes the absolute path of the source;
 - when the target is any other file on disk, such as an always-on module, the link takes the absolute path of the target;
 - when the target does not exist, it keeps its text, and is reported by the commands `skills show`, `skills install` and `skills diff` with the file and the line of the link.
 
-Each rewritten target keeps its fragment, such as `#^anchor`. Five kinds of link keep their text: absolute URLs, `mailto:` targets, absolute paths, pure fragments, and links inside code spans or fenced code. Consequently, an illustrative link in a module must sit in a code span to stay unreported: `[link text](path/to/note)`. Only the sources and the files on disk are read by the rewrite, so no drift is reported by `eutaxis skills diff` right after an install. The targets of the rewritten links are justified in the ADR on [links between modules](../adr/cross-module-links-in-skills.md).
+Each rewritten target keeps its fragment, such as `#^anchor`. Five kinds of link keep their text: absolute URLs and other targets with a scheme, such as `mailto:`, absolute paths, pure fragments, links to a file of the Skill itself, and links inside code spans or fenced code. Consequently, an illustrative link in a module must sit in a code span to stay unreported: `[link text](path/to/note)`. Only the sources and the files on disk are read by the rewrite, so no drift is reported by `eutaxis skills diff` right after an install. The targets of the rewritten links are justified in the ADR on [links between modules](../adr/cross-module-links-in-skills.md).
 
 ## Project-level and global use
 
-Two deployment patterns are powered by the same machinery, and distinguished by where `root` points and where the targets sit:
+Two deployment patterns are powered by the same machinery, and distinguished by the root of the command and by the location of the targets:
 
-- **Project-level.** The configuration file lives at the project root; relative paths resolve against the project tree; cumulative-file targets are project-local. Each project owns its own agent instruction files. This is the pattern produced by `eutaxis init`.
-- **Global.** The configuration file lives outside any single project (typically under a personal configuration repository); `root` points at that repository; cumulative-file targets are absolute paths to each agent's global instruction file. The instruction files inherited by every project are written from one configuration.
+- **Project-level.** The configuration file lies at the project root, in its subfolder `.config/`, or in its subfolder `config/`; relative paths resolve against the project tree; cumulative-file targets are project-local. Each project owns its own agent instruction files. This is the pattern produced by `eutaxis init`.
+- **Global.** The configuration file lives outside any single project (typically under a personal configuration repository); the root of the command is that repository; cumulative-file targets are absolute paths to each agent's global instruction file. The instruction files inherited by every project are written from one configuration.
 
-Both patterns share the same `task_modules` mechanism: Skill artifacts land in the user-scope skill directory of each registered agent by default, or in the project-scope skill directory when `--scope project` is passed to `eutaxis skills install`. The concrete directory paths are listed in the [Supported agents](../../README.md#supported-agents) table.
+Both patterns share the same `task_modules` mechanism: by default, Skill artifacts land in the scope declared by the frontmatter field `scope_default` of the source, which is `user` when the field is absent. To install them in the project-scope skill directory, pass `--scope project` to `eutaxis skills install`. The concrete directory paths are listed in the [Supported agents](../../README.md#supported-agents) table.
 
 ## Lifecycle
 
-A typical maintenance loop touches three commands:
+A typical maintenance loop has three steps:
 
-1. **Edit a source module.** Modify the Markdown content under `docs/instructions/` (or wherever the configuration's `root` points).
+1. **Edit a source module.** Modify the Markdown content under `docs/instructions/` (or in the folder that holds the source modules under the root of the command).
 2. **Regenerate.** Run `eutaxis generate -c <config>` for cumulative-file edits, or `eutaxis skills install all -c <config>` for `task_modules` edits, or both.
 3. **Verify.** Run `eutaxis check -c <config>` and `eutaxis skills diff -c <config>` in CI or locally to detect drift between the rendered output and the on-disk targets.
 
-Generated cumulative files carry a header comment marking them as generated; manual edits are reverted on the next `generate`. Installed Skill directories carry a dual ownership marker (`x-eutaxis-owned` frontmatter key plus `.eutaxis-owned.json` sidecar); manual edits inside a Skill directory are detected as drift and overwritten on the next `skills install`. See the [dual-ownership-marker](../adr/dual-ownership-marker.md) ADR for the marker design.
+Manual edits of a generated cumulative file are overwritten by the next `eutaxis generate`. To mark the file as generated, declare a notice in `target.header` or `target.footer`. Installed Skill directories carry a dual ownership marker (`x-eutaxis-owned` frontmatter key plus `.eutaxis-owned.json` sidecar); manual edits inside a Skill directory are detected as drift and overwritten on the next `skills install`. See the [dual-ownership-marker](../adr/dual-ownership-marker.md) ADR for the marker design.
 
 ## Compatibility layer
 
