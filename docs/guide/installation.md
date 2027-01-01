@@ -14,7 +14,7 @@ index: ""
 
 ## Using pip
 
-The package installs directly from the GitHub repository:
+The package can be installed directly from the GitHub repository:
 
 ```sh
 pip install git+https://github.com/esther-poniatowski/eutaxis.git

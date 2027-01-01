@@ -23,7 +23,7 @@ generator.write_all()
 
 ## Configuration loading
 
-`load_config(config_path, root=None)` loads a YAML instruction config and returns an `InstructionConfig`. The current format is `_schema: eutaxis:configuration@2`, the value of `CONFIG_SCHEMA`. The reader also accepts legacy version 1 files, but only version 2 admits declaration sources. The relative source and target paths of the file resolve against `root`. Without `root`, they resolve against the folder of the file. A file kept in `.config/` or in `config/` therefore needs `root`, such as the root that `discover_configuration` returns.
+`load_config(config_path, root=None)` loads a YAML instruction config and returns an `InstructionConfig`. The current format is `_schema: eutaxis:configuration@2`, the value of `CONFIG_SCHEMA`. Legacy version 1 files are also accepted, but declaration sources are admitted only in version 2. The relative source and target paths of the file resolve against `root`. Without `root`, they resolve against the folder of the file. A file kept in `.config/` or in `config/` therefore needs `root`, such as the root returned by `discover_configuration`.
 
 ```python
 from pathlib import Path
@@ -33,7 +33,7 @@ from eutaxis.instructions import load_config
 config = load_config(Path("eutaxis.yml"))
 ```
 
-A configuration file kept outside the folder against which its paths resolve takes that folder as `root`:
+For a configuration file kept outside the folder against which its paths resolve, pass that folder as `root`:
 
 ```python
 config = load_config(
@@ -42,7 +42,7 @@ config = load_config(
 )
 ```
 
-The command line locates the root and the configuration file through [Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). `discover_configuration(root=None, config=None)` returns both, and `discover_root(root=None)` returns the root of a command that reads no configuration file; each raises `ConfigurationError` when Hodegos rejects the request. `TOOL` declares the convention of Eutaxis to Hodegos. The rules are described in [Root and configuration file](cli-reference.md#root-and-configuration-file).
+On the command line, the root and the configuration file are located through [Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). Both are returned by `discover_configuration(root=None, config=None)`. For a command that reads no configuration file, the root alone is returned by `discover_root(root=None)`. `ConfigurationError` is raised by both functions when the request is rejected by Hodegos. The convention of Eutaxis is declared to Hodegos by `TOOL`. The rules are described in [Root and configuration file](cli-reference.md#root-and-configuration-file).
 
 ```python
 from eutaxis.instructions import discover_configuration, load_config

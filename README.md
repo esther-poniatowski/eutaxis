@@ -23,17 +23,17 @@ Assemble agent instruction files from modular sources.
 
 Eutaxis assembles agent instruction files from one configuration. The same rules reach every supported agent and every project that references them, without manual duplication and without per-agent forks.
 
-Eutaxis supports the established Markdown-module route and the canonical YAML declaration route. Structured declarations are validated, resolved under typed context, queried through deterministic catalogs and portable query packets, then rendered as Markdown or native Skill artifacts when a host requires them. The [structured-source work sequence](docs/internals/structured-declaration-system-plan.md) records the remaining migration and command work.
+Eutaxis supports the established Markdown-module route and the canonical YAML declaration route. Structured declarations are validated, resolved under typed context, queried through deterministic catalogs and portable query packets, then rendered as Markdown or native Skill artifacts when a host requires them. The remaining migration and command work is recorded in the [structured-source work sequence](docs/internals/structured-declaration-system-plan.md).
 
 ### Motivation
 
-Coding-assistant agents read their guidance from on-disk files specific to each platform. Maintaining the same rule sets across several agents and several projects creates duplication, drifts toward inconsistency, and forces every edit to be replayed by hand. Authoring instruction sets as monolithic per-agent files makes review, testing, and reuse harder still.
+Coding-assistant agents read their guidance from on-disk files specific to each platform. When the same rule sets are maintained across several agents and several projects, they are duplicated, they drift toward inconsistency, and every edit must be replayed by hand. Review, testing, and reuse are harder still when instruction sets are authored as monolithic per-agent files.
 
 ### Advantages
 
-- **Single source of truth.** Each unit is authored once in the canonical format selected for its route. Configuration and manifests declare where it appears; the tool propagates the change.
+- **Single source of truth.** Each unit is authored once in the canonical format selected for its route. Its places of use are declared in the configuration and the manifests; each change is propagated by the tool.
 - **Agent-neutral authoring.** Modules describe what the agent must do; the per-agent translation (file path, frontmatter, marker conventions) is handled by adapters.
-- **Two activation regimes.** Always-on rules compile into the cumulative instruction file each agent loads on every turn; on-demand rule sets compile into native Agent Skill artifacts loaded only when their description matches the active task.
+- **Two activation regimes.** Always-on rules compile into the cumulative instruction file loaded by each agent on every turn; on-demand rule sets compile into native Agent Skill artifacts loaded only when their description matches the active task.
 - **Drift detection.** Configuration, sources, and on-disk targets are kept in sync by explicit drift checks usable in CI.
 - **Extensible to new agents.** Support for a new agent reduces to a single adapter registration; the authoring surface does not change.
 
@@ -44,13 +44,13 @@ Coding-assistant agents read their guidance from on-disk files specific to each 
 | Claude Code | `~/.claude/CLAUDE.md` (global) or `.claude/CLAUDE.md` (project) | `~/.claude/skills/<name>/` (user) or `.claude/skills/<name>/` (project) |
 | Codex | `~/.codex/AGENTS.md` (global) or `AGENTS.md` (project) | `~/.agents/skills/<name>/` (user) or `.agents/skills/<name>/` (project) |
 
-Additional agents are added by registering one adapter in `src/eutaxis/commands/adapters/`. See [Architecture decisions](docs/adr/_index.md) for the adapter contract.
+Additional agents can be added by registering one adapter in `src/eutaxis/commands/adapters/`. See [Architecture decisions](docs/adr/_index.md) for the adapter contract.
 
 ---
 
 ## Features
 
-Eutaxis currently ships the checked features. The unchecked features remain planned.
+The checked features are currently shipped. The unchecked features remain planned.
 
 - [X] **Instruction assembly** — render modular Markdown sources into one cumulative instruction file per agent.
 - [X] **Skill compilation** — compile on-demand rule sets into native Agent Skill artifacts.
@@ -71,7 +71,7 @@ Eutaxis currently ships the checked features. The unchecked features remain plan
 
 ## Quick Start
 
-A project's instruction layout is declared in the configuration file `eutaxis.yml`, at the project root, in its subfolder `.config/`, or in its subfolder `config/`, as the [specification of Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md) states. The file declares its format in the first key `_schema`. The configuration below lists two shared Markdown sources and one cumulative-file target:
+A project's instruction layout is declared in the configuration file `eutaxis.yml`, at the project root, in its subfolder `.config/`, or in its subfolder `config/`, as stated in the [specification of Hodegos](https://github.com/esther-poniatowski/hodegos/blob/main/docs/specification.md). The format of the file is declared in the first key `_schema`. Two shared Markdown sources and one cumulative-file target are listed in the configuration below:
 
 ```yaml
 # eutaxis.yml
@@ -87,7 +87,7 @@ agents:
       path: AGENTS.md
 ```
 
-Running the `generate` command from any folder of the project finds this configuration and writes the cumulative instruction file at the declared target path:
+To write the cumulative instruction file at the declared target path, run the `generate` command from any folder of the project, where this configuration is found automatically:
 
 ```sh
 eutaxis generate

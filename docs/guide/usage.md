@@ -7,7 +7,7 @@ index: ""
 
 # Usage
 
-This page sequences the operations a maintainer performs on an eutaxis configuration, from first setup to ongoing maintenance. It assumes the mental model from [Concepts](concepts.md). For command-by-command reference (options, exit codes), see [CLI Reference](cli-reference.md). For the YAML schema reference, see [Configuration](configuration.md).
+This page sequences the operations performed by a maintainer on an eutaxis configuration, from first setup to ongoing maintenance. The mental model presented in [Concepts](concepts.md) is assumed. For command-by-command reference (options, exit codes), see [CLI Reference](cli-reference.md). For the YAML schema reference, see [Configuration](configuration.md).
 
 ## Get started
 
@@ -29,9 +29,9 @@ The fastest path is the project scaffolder:
 eutaxis init --template codex-project
 ```
 
-The command writes a starter configuration file `eutaxis.yml`, an `AGENTS.md` placeholder, and a `docs/instructions/` tree. Two templates are available; see [Project scaffolding](project-scaffolding.md) for the difference between them.
+Three items are written by the command: a starter configuration file `eutaxis.yml`, an `AGENTS.md` placeholder, and a `docs/instructions/` tree. Two templates are available; see [Project scaffolding](project-scaffolding.md) for the difference between them.
 
-A configuration may also be written by hand, as `eutaxis.yml` at the project root, in its subfolder `.config/`, or in its subfolder `config/`. The configuration file declares its format in the first key `_schema`; the [format identifier](configuration.md#format-identifier) states the rule. The minimal configuration below declares two shared sources and one cumulative-file target:
+A configuration may also be written by hand, as `eutaxis.yml` at the project root, in its subfolder `.config/`, or in its subfolder `config/`. The format of the configuration file is declared in the first key `_schema`, as stated in the section on the [format identifier](configuration.md#format-identifier). Two shared sources and one cumulative-file target are declared in the minimal configuration below:
 
 ```yaml
 _schema: eutaxis:configuration@2
@@ -48,15 +48,15 @@ agents:
 
 ### 3. Generate the cumulative instruction file
 
-Running the `generate` command from any folder of the project writes the cumulative instruction file:
+To write the cumulative instruction file, run the `generate` command from any folder of the project:
 
 ```sh
 eutaxis generate
 ```
 
-The command writes the file declared under `agents[0].target.path` (the project `AGENTS.md` in the example above). The on-disk path is also reported by `eutaxis list`.
+The file is written at the path declared under `agents[0].target.path` (the project `AGENTS.md` in the example above). The on-disk path is also reported by `eutaxis list`.
 
-The command finds the project root as the nearest folder, from the current folder upward, that holds `eutaxis.yml` at one of its places, and every path of the configuration file resolves against that root. The root option `--root` and the environment variable `EUTAXIS_ROOT` name the root explicitly, and the configuration option `-c` names a configuration file kept elsewhere; see [Root and configuration file](cli-reference.md#root-and-configuration-file). The same resolution serves `check`, `list`, `scan`, `rule` and the `skills` subcommands.
+The project root is found as the nearest folder, from the current folder upward, that holds `eutaxis.yml` at one of its places, and every path of the configuration file resolves against that root. To name the root explicitly, pass the root option `--root` or set the environment variable `EUTAXIS_ROOT`. To use a configuration file kept elsewhere, pass the configuration option `-c`; see [Root and configuration file](cli-reference.md#root-and-configuration-file). The same resolution serves `check`, `list`, `scan`, `rule` and the `skills` subcommands.
 
 ### 4. Compile on-demand rule sets to Skills (optional)
 
@@ -68,7 +68,7 @@ Inspect the configured Skill sources first:
 eutaxis skills list
 ```
 
-Each line shows the invocation routes and the failure-mode tag, surfacing misclassified sources before any artifact is written.
+The invocation routes and the failure-mode tag of each source are printed on one line, so a misclassified source can be found before any artifact is written.
 
 Preview the complete configured Skill set:
 
@@ -76,26 +76,26 @@ Preview the complete configured Skill set:
 eutaxis skills sync
 ```
 
-The preview reports one planned state for every target. Pass the apply flag only after reviewing those states:
+One planned state is reported for every target. Pass the apply flag only after reviewing those states:
 
 ```sh
 eutaxis skills sync --apply
 ```
 
-Apply mode creates one directory for each rule set. The command places that directory under every registered agent's user-level Skill root. Re-running the command produces identical files. After a successful run, Eutaxis records the names managed by this configuration. A later run can remove a retired name from that record only while its directory retains an Eutaxis ownership marker. A record belonging to another configuration protects each claimed name. Therefore, another configuration's Skills and every unmarked directory remain unchanged. The [agent table](../../README.md) lists the concrete paths.
+In apply mode, one directory is created for each rule set, under the user-level Skill root of every registered agent. When the command is run again, identical files are produced. After a successful run, the names managed by this configuration are recorded. A retired name can be removed from that record by a later run only while its directory retains an Eutaxis ownership marker. Each name claimed by another configuration is protected by the record of that configuration. Therefore, another configuration's Skills and every unmarked directory remain unchanged. The concrete paths are listed in the [agent table](../../README.md).
 
 ## Author always-on globals
 
-The cumulative instruction file carries rules that must hold on every turn. The `common_sources` list in the configuration defines its content.
+The cumulative instruction file carries rules that must hold on every turn. Its content is defined by the list `common_sources` in the configuration.
 
 ### Project-local versus global targets
 
 Two deployment patterns differ only in the repository that holds the configuration and in the target paths:
 
 - **Project-local.** The configuration sits in the project; source and target paths are relative to the project root.
-- **Global.** The configuration sits in a personal configuration repository, such as `~/agent-config/eutaxis.yml`; source paths are relative to that repository; target paths are absolute paths to each agent's global instruction file (see the [Supported agents](../../README.md#supported-agents) table for the per-agent paths). The commands run from that repository, or name it with `--root ~/agent-config`.
+- **Global.** The configuration sits in a personal configuration repository, such as `~/agent-config/eutaxis.yml`; source paths are relative to that repository; target paths are absolute paths to each agent's global instruction file (see the [Supported agents](../../README.md#supported-agents) table for the per-agent paths). The commands must run from that repository, or the repository must be named, for instance with `--root ~/agent-config`.
 
-The configuration below illustrates the global pattern with two agent outputs:
+The global pattern is illustrated by the configuration below, with two agent outputs:
 
 ```yaml
 _schema: eutaxis:configuration@2
@@ -124,7 +124,7 @@ A `target.header` block is prepended before the assembled body; a `target.footer
 
 ### Multiple agent outputs from one configuration
 
-A single configuration may declare any number of agent outputs. Each entry under `agents` produces one cumulative file:
+Any number of agent outputs can be declared in a single configuration. One cumulative file is produced from each entry under `agents`:
 
 ```yaml
 agents:
@@ -139,7 +139,7 @@ agents:
       path: .github/copilot-instructions.md
 ```
 
-Generation writes all enabled outputs. To restrict generation to one agent:
+All enabled outputs are generated. To restrict generation to one agent:
 
 ```sh
 eutaxis generate --agent codex
@@ -149,7 +149,7 @@ To skip an output without removing it from the configuration, set `enabled: fals
 
 ### Section extraction from a broader source
 
-A source entry may extract only named sections of a broader Markdown file:
+To extract only named sections of a broader Markdown file, list their headings under the key `sections` of the source entry:
 
 ```yaml
 common_sources:
@@ -159,13 +159,13 @@ common_sources:
       - "Formatting"
 ```
 
-The extraction matches heading text exactly and includes every nested subsection until the next heading at the same or higher level. YAML frontmatter in the source file is stripped automatically.
+Each listed heading must match the heading text exactly, and every nested subsection is included until the next heading at the same or higher level. YAML frontmatter in the source file is stripped automatically.
 
-The complementary `exclude_sections` field removes named sections from an otherwise included file. The `heading_offset` field shifts the heading levels of the extracted content when embedding it inside another structure. Full syntax is documented in [Configuration: source entries](configuration.md).
+To remove named sections from an otherwise included file, use the complementary field `exclude_sections`. To shift the heading levels of the extracted content when embedding it inside another structure, use the field `heading_offset`. Full syntax is documented in [Configuration: source entries](configuration.md).
 
 ### Fail on malformed rule labels
 
-When a label line violates the [label grammar](concepts.md#rule-blocks), that line defines no rule. Consequently, the rule index, the rule query and the split Skills omit that line. The commands `eutaxis generate` and `eutaxis check` report each such line on standard error. To make a CI run fail on any malformed label, the top-level key below makes both commands exit with code `1` on a rejected line:
+When a label line violates the [label grammar](concepts.md#rule-blocks), that line defines no rule. Consequently, that line is omitted from the rule index, the rule query and the split Skills. Each such line is reported on standard error by the commands `eutaxis generate` and `eutaxis check`. To make a CI run fail on any malformed label, set the top-level key below, under which both commands exit with code `1` on a rejected line:
 
 ```yaml
 strict_rule_labels: true
@@ -173,7 +173,7 @@ strict_rule_labels: true
 
 ### Suppress the task-modules pointer section
 
-When `task_modules` is populated and is also compiled to Skills, the default cumulative file carries a pointer section that is now redundant. Set `task_modules_router_enabled: false` at the top level of the configuration to suppress the pointer section while keeping the list available for the Skills compiler:
+When `task_modules` is populated and is also compiled to Skills, the pointer section of the default cumulative file is redundant. To suppress that section while keeping the list available for the Skills compiler, set `task_modules_router_enabled: false` at the top level of the configuration:
 
 ```yaml
 task_modules_router_enabled: false
@@ -182,7 +182,7 @@ task_modules:
     ...
 ```
 
-The cumulative file shrinks. Skill commands continue to produce the same Skill artifacts.
+The pointer section is then omitted from the cumulative file, and the same Skill artifacts are still produced by the Skill commands.
 
 ## Author on-demand rule sets as Skills
 
@@ -201,7 +201,7 @@ failure-mode: visible
 ---
 ```
 
-The four required fields and their roles are documented in [Concepts: source schema](concepts.md). A source missing any required field raises a typed error naming the file and the missing field. The failure-mode gate refuses two placements; both refusals carry the source path and the violated rule.
+The four required fields and their roles are documented in [Concepts: source schema](concepts.md). When a required field is missing from a source, a typed error names the file and the missing field. Two placements are refused by the failure-mode gate; both refusals carry the source path and the violated rule.
 
 ### Render a single Skill before installing
 
@@ -209,7 +209,7 @@ The four required fields and their roles are documented in [Concepts: source sch
 eutaxis skills show <name> --agent claude
 ```
 
-The command prints the rendered `SKILL.md` and any sibling files to stdout, without writing to disk. Use it to confirm the frontmatter and body before committing to an install.
+The rendered `SKILL.md` and any sibling files are printed to stdout, and no file is written to disk. To confirm the frontmatter and body before an install, read that output.
 
 ### Install one Skill or every Skill
 
@@ -218,13 +218,13 @@ eutaxis skills install <name> --agent claude
 eutaxis skills install all
 ```
 
-Without `--agent`, every registered adapter receives the Skill (see the [Supported agents](../../README.md#supported-agents) table for the current set). Without `--scope`, the install uses the source's declared `scope_default` (typically `user`, writing into the user-scope skill directory of each agent); `--scope project` writes into the project-scope skill directory of the root instead. The target-project option `--target-project <folder>` sends the project-scope artifacts to another project, while the sources still resolve against the root.
+Without `--agent`, the Skill is installed for every registered adapter (see the [Supported agents](../../README.md#supported-agents) table for the current set). Without `--scope`, the scope is the `scope_default` declared by the source (typically `user`, the user-scope skill directory of each agent); under `--scope project`, the Skill is written into the project-scope skill directory of the root instead. To send the project-scope artifacts to another project, pass the target-project option `--target-project <folder>`; the sources still resolve against the root.
 
-When the named Skill belongs to a published loading route, Eutaxis refreshes the complete route in the owner's scope. A request for a member also refreshes each owner whose manifest names that member. On write failure, Eutaxis restores the complete route. An installed route owner can require the member. In that case, the uninstall command refuses the request.
+When the named Skill belongs to a published loading route, the complete route is refreshed in the owner's scope. When the named Skill is a member of a route, each owner whose manifest names that member is also refreshed. On write failure, the complete route is restored. A member cannot be uninstalled while it is required by an installed route owner.
 
 ### Split a large rule set into one file per rule
 
-A Skill compiled from a large module loads every rule at once. The frontmatter field `disclosure: progressive` makes the compiler emit an index in `SKILL.md` and one file per rule under `rules/`:
+Every rule of a large module is loaded at once by the Skill compiled from that module. To compile an index in `SKILL.md` and one file per rule under `rules/` instead, declare the frontmatter field `disclosure: progressive`:
 
 ```markdown
 ---
@@ -236,7 +236,7 @@ disclosure: progressive
 ---
 ```
 
-Running either Skill command replaces the installed Skill with the [split layout](concepts.md). When a rule disappears from the source, the following run removes its rule file. Before that run, `eutaxis skills diff` reports the obsolete file.
+To replace the installed Skill with the [split layout](concepts.md), run either Skill command. When a rule disappears from the source, its rule file is removed by the following run. Before that run, the obsolete file is reported by `eutaxis skills diff`.
 
 ### Detect drift
 
@@ -244,7 +244,7 @@ Running either Skill command replaces the installed Skill with the [split layout
 eutaxis skills diff
 ```
 
-The command compares each rendered Skill artifact against its installed directory and reports drift. Exit code `1` on drift makes the command usable as a CI check. The command also reports on standard error each relative link whose target does not exist, with the source file and the line of the link. Such a link is kept as written in the installed Skill, as described in [Links between modules](concepts.md#links-between-modules).
+Each rendered Skill artifact is compared against its installed directory, and any drift is reported. On drift, the command exits with code `1`, so it can be used as a CI check. Each relative link whose target does not exist is also reported on standard error, with the source file and the line of the link. Such a link is kept as written in the installed Skill, as described in [Links between modules](concepts.md#links-between-modules).
 
 ### Uninstall
 
@@ -252,24 +252,24 @@ The command compares each rendered Skill artifact against its installed director
 eutaxis skills uninstall <name> --agent claude
 ```
 
-The dual ownership marker prevents the command from removing directories Eutaxis did not write.
+A directory without the dual ownership marker of Eutaxis is not removed by the command.
 
 ## Read one rule
 
-A linter finding or a review comment names a rule by its label. Consequently, the repair needs that rule alone, and often one field of it. The rule query prints that rule without loading its module. The first command below reads the deployed Skills, and the second reads the authored module:
+In a linter finding or a review comment, a rule is named by its label. Consequently, the repair needs that rule alone, and often one field of it. To print that rule without loading its module, use the rule query. The deployed Skills are read by the first command below, and the authored module by the second:
 
 ```sh
 eutaxis rule show calibrate-assertion --part exception
 eutaxis rule show calibrate-assertion --root .
 ```
 
-The first form reads deployed Skills from any working directory. The second form reports a Markdown source file and line range, or a declaration-manifest identifier and line range in authenticated rendered Markdown. When a Markdown entry limits its scope, the command reports only admitted rules.
+The first form can be run from any working directory. With the second form, the location is reported as a Markdown source file and line range, or as a declaration-manifest identifier and line range in authenticated rendered Markdown. When a Markdown entry limits its scope, only admitted rules are reported.
 
-The command `eutaxis rule list` prints every label with its first ✓ line. Malformed label lines appear on standard error. The flag `--loading-unit <name> -c <config>` restricts the checklist to one declared route. The [rule command](cli-reference.md#^rule-command) defines its flags and part keys.
+To list every label with its first ✓ line, run the command `eutaxis rule list`. Malformed label lines appear on standard error. To restrict the checklist to one declared route, pass `--loading-unit <name> -c <config>`. The flags and the part keys are defined in the reference of the [rule command](cli-reference.md#^rule-command).
 
 ## Verify and maintain
 
-Four checks and one synchronization command cover the recurring maintenance loop.
+The recurring maintenance loop is covered by four checks and one synchronization command.
 
 ### Detect cumulative-file drift
 
@@ -278,7 +278,7 @@ eutaxis check
 eutaxis check --diff
 ```
 
-The first form reports `OK` or `OUTDATED` per agent and exits with code `1` when any output differs from the rendered content. The `--diff` flag prints a unified diff for each `OUTDATED` output.
+The status `OK` or `OUTDATED` is reported per agent by the first form, which exits with code `1` when any output differs from the rendered content. To print a unified diff for each `OUTDATED` output, pass the flag `--diff`.
 
 ### Detect Skill-artifact drift
 
@@ -286,7 +286,7 @@ The first form reports `OK` or `OUTDATED` per agent and exits with code `1` when
 eutaxis skills diff
 ```
 
-Same purpose as `check` but for Skill directories instead of cumulative files. Equivalent exit-code semantics.
+Drift is detected as by `check`, for Skill directories instead of cumulative files, with equivalent exit codes.
 
 ### Detect registry drift
 
@@ -294,9 +294,9 @@ Same purpose as `check` but for Skill directories instead of cumulative files. E
 eutaxis scan
 ```
 
-The command compares the Markdown files registered in the configuration against the files present in the directories it walks. It reports three groups: registered-and-present, unregistered-and-present, and registered-but-missing. Exit code `1` when either of the latter two groups is non-empty.
+The Markdown files registered in the configuration are compared against the files present in the directories walked by the command. Three groups are reported: registered-and-present, unregistered-and-present, and registered-but-missing. The command exits with code `1` when either of the latter two groups is non-empty.
 
-Instruction files whose frontmatter declares `enabled: false` are skipped in the unregistered-present report. The flag opts a draft file out of the registry without forcing it into the rendered output.
+Instruction files whose frontmatter declares `enabled: false` are skipped in the unregistered-present report. A draft file can thus stay unregistered without being reported.
 
 To preview a YAML snippet that would register every unregistered file under `common_sources`:
 
@@ -312,17 +312,17 @@ The on-disk configuration is never rewritten. The snippet is printed to stdout f
 eutaxis list
 ```
 
-The command prints every agent entry, its enabled status, its resolved target path, and any agent-specific sources. Useful for auditing what a configuration would actually produce before running `generate`.
+Every agent entry is printed with its enabled status, its resolved target path, and any agent-specific sources. To audit the outputs declared by a configuration before running `generate`, read this list.
 
 ## Advanced patterns
 
 ### Override `description` from a source's frontmatter
 
-When a `task_modules` entry omits the `description` field, the loader reads `description` from the referenced file's YAML frontmatter. A configuration-level value, when present, always wins as an explicit override. Both absent raises a typed error naming the offending module.
+When the field `description` is absent from a `task_modules` entry, its value is read from the referenced file's YAML frontmatter. A configuration-level value, when present, always prevails as an explicit override. When both are absent, a typed error names the offending module.
 
 ### Python API
 
-The Python API is suitable for embedding generation in another tool:
+To embed generation in another tool, use the Python API:
 
 ```python
 from pathlib import Path
@@ -345,13 +345,13 @@ eutaxis --version  # version only
 
 ### Built-in commands subsystem
 
-The `eutaxis commands` subsystem covers built-in skills whose body is authored as a Markdown template with shell-backed actions. Today the subsystem ships one entry, `clean-memory`:
+The `eutaxis commands` subsystem covers built-in skills whose body is authored as a Markdown template with shell-backed actions. One entry is currently available, `clean-memory`:
 
 ```sh
 eutaxis commands install clean-memory
 eutaxis ops clean-memory
 ```
 
-The first form installs the skill into the user-scope skill directory of every registered agent and registers it. The second form runs the underlying operation directly, which is also what the installed skill's action invokes.
+With the first form, the skill is installed into the user-scope skill directory of every registered agent, and registered. With the second form, the underlying operation is run directly; the same operation is invoked by the action of the installed skill.
 
-The commands subsystem is distinct from the config-driven `skills` subcommand: `commands` discovers sources from layered directories (built-in, user, project) under `~/.eutaxis/commands/`; `skills` discovers sources from the `task_modules` list of an instruction-assembly configuration.
+The commands subsystem is distinct from the config-driven `skills` subcommand: the sources of `commands` are discovered in layered directories (built-in, user, project) under `~/.eutaxis/commands/`; the sources of `skills` are discovered in the `task_modules` list of an instruction-assembly configuration.
